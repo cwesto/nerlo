@@ -55,8 +55,13 @@ export const config = {
   // Optional link to the iOS app (TestFlight or App Store), shown on the download page.
   iosAppUrl: env.HEARTH_IOS_URL ?? '',
   webDist: resolve(ROOT, 'apps/web/dist'),
-  // open: anyone can create an account. invite: only with an invite code (the first account is always allowed).
-  signup: (env.HEARTH_SIGNUP ?? 'open') as 'open' | 'invite',
+  // Each organization runs its own server, so it's closed by default.
+  // invite: an account needs an invite link (the first account, the server admin, is always allowed). open: anyone who can reach the server can sign up.
+  signup: (env.HEARTH_SIGNUP === 'open' ? 'open' : 'invite') as 'open' | 'invite',
+  // admins: only server admins create organizations. anyone: every account may.
+  orgCreation: (env.HEARTH_ORG_CREATION === 'anyone' ? 'anyone' : 'admins') as 'admins' | 'anyone',
+  // Whether new organizations start with "approve people who join with an invite link" on. Admins can change it per org.
+  joinApproval: env.HEARTH_JOIN_APPROVAL !== 'off',
   secret: secret(),
   iceServers: iceServers(),
   maxUploadMb: Number(env.HEARTH_MAX_UPLOAD_MB ?? 50),

@@ -5,6 +5,7 @@ import { invalidateOrg, loadLatest, refreshOrgs, reloadEmoji } from './actions';
 import { notifyForMessage, notifyReminder } from './notify';
 import { invalidateChannel, invalidateUserKeys } from './e2ee';
 import { queryClient } from './query';
+import { api } from './api';
 import { huddle } from './huddle';
 
 export let socket: Socket<ServerEvents, ClientEvents> | null = null;
@@ -65,6 +66,19 @@ export function connectSocket() {
   s.on('invite:new', (inv) => {
     set((x) => ({ invites: [inv, ...x.invites.filter((i) => i.id !== inv.id)] }));
     toast(`${displayName(inv.invitedBy)} invited you to ${inv.orgName}`);
+  });
+  s.on('join:request', ({ orgId }) => {
+    queryClient.invalidateQueries({ queryKey: ['org', orgId, 'join-requests'] });
+    // Count requests so the admin sees there's someone waiting.
+    api.get<unknown[]>(`/api/orgs/${orgId}/join-requests`).then((list) => {
+      const prev = get().pendingApprovals[orgId] ?? 0;
+      set((x) => ({ pendingApprovals: { ...x.pendingApprovals, [orgId]: list.length } }));
+      if (list.length > prev) toast(`Someone asked to join ${get().orgs.find((o) => o.id === orgId)?.name ?? 'your organization'}. Review it in Organization settings → Join requests.`);
+    }).catch(() => {});
+  });
+  s.on('join:resolved', ({ approved, orgName }) => {
+    refreshOrgs().catch(() => {});
+    toast(approved ? `You’re in! ${orgName} approved your request.` : `${orgName} didn’t approve your request to join.`, approved ? 'ok' : undefined);
   });
   s.on('huddle:state', (h) => {
     set((x) => {

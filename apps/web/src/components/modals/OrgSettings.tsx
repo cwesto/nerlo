@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Users, Link2, Smile, AlertTriangle, Copy, Trash2, Check, Plus, ExternalLink, RefreshCw } from 'lucide-react';
+import { Building2, Users, Link2, Smile, AlertTriangle, Copy, Trash2, Check, Plus, ExternalLink, RefreshCw, UserCheck } from 'lucide-react';
 import { Github } from '../GithubIcon';
-import type { GithubEvent, OrgMember } from '@hearth/shared';
+import { ADMIN_PERMISSIONS, PERMISSION_INFO, DEFAULT_ADMIN_PERMISSIONS, hasPermission, isOrgAdmin, type AdminPermission, type GithubEvent, type JoinRequest, type OrgMember, type Role } from '@hearth/shared';
 import { api } from '../../lib/api';
 import { get, set, useStore, useOrg, errorToast, toast } from '../../lib/store';
 import { invalidateOrg, refreshOrgs, reloadEmoji } from '../../lib/actions';
 import { relative } from '../../lib/time';
-import { Avatar, Button, Empty, Field, Input, Menu, Modal, Spinner } from '../ui';
+import { Avatar, Button, Empty, Field, Input, Menu, Modal, Spinner, Switch } from '../ui';
 import { OrgBadge } from '../OrgRail';
 import { InviteByUsername, InviteLinks } from './Misc';
 
@@ -17,15 +17,17 @@ export function OrgSettingsModal({ tab = 'general', onClose }: { tab?: string; o
   const org = useOrg();
   const [t, setT] = useState(tab);
   if (!org) return null;
-  const admin = org.role !== 'member';
+  const approvals = useStore((s) => s.pendingApprovals[org.id] ?? 0);
+  // Each tab shows for whoever holds its permission; owners see everything.
   const tabs = [
-    { id: 'general', label: 'General', icon: <Building2 size={16} />, admin: true },
-    { id: 'members', label: 'Members', icon: <Users size={16} />, admin: false },
-    { id: 'invites', label: 'Invites', icon: <Link2 size={16} />, admin: true },
-    { id: 'emoji', label: 'Custom emoji', icon: <Smile size={16} />, admin: false },
-    { id: 'github', label: 'GitHub', icon: <Github size={16} />, admin: true },
-    { id: 'danger', label: admin ? 'Leave or delete' : 'Leave', icon: <AlertTriangle size={16} />, admin: false },
-  ].filter((x) => admin || !x.admin);
+    { id: 'general', label: 'General', icon: <Building2 size={16} />, show: hasPermission(org, 'settings') },
+    { id: 'members', label: 'Members', icon: <Users size={16} />, show: true },
+    { id: 'requests', label: approvals ? `Join requests (${approvals})` : 'Join requests', icon: <UserCheck size={16} />, show: hasPermission(org, 'members') },
+    { id: 'invites', label: 'Invites', icon: <Link2 size={16} />, show: hasPermission(org, 'members') },
+    { id: 'emoji', label: 'Custom emoji', icon: <Smile size={16} />, show: true },
+    { id: 'github', label: 'GitHub', icon: <Github size={16} />, show: hasPermission(org, 'integrations') },
+    { id: 'danger', label: org.role === 'owner' ? 'Leave or delete' : 'Leave', icon: <AlertTriangle size={16} />, show: true },
+  ].filter((x) => x.show);
   const active = tabs.some((x) => x.id === t) ? t : tabs[0].id;
   return (
     <Modal onClose={onClose} width={880} className="settings-modal" title={<span className="title-with-badge"><OrgBadge org={org} size={24} />{org.name}</span>}>
@@ -34,6 +36,7 @@ export function OrgSettingsModal({ tab = 'general', onClose }: { tab?: string; o
         <div className="settings-pane">
           {active === 'general' && <GeneralTab />}
           {active === 'members' && <MembersTab />}
+          {active === 'requests' && <JoinRequestsTab />}
           {active === 'invites' && <div className="stack-lg"><InviteByUsername /><InviteLinks /></div>}
           {active === 'emoji' && <EmojiTab />}
           {active === 'github' && <GithubTab />}
@@ -77,44 +80,131 @@ function GeneralTab() {
           <div className="row-end"><Button variant="primary" loading={busy} disabled={!name.trim() || name === org.name} onClick={() => patch({ name })}>Save</Button></div>
         </div>
       </section>
+      <section className="stack">
+        <h4 className="section-label">Who can join</h4>
+        <Switch checked={org.requireApproval} onChange={(v) => patch({ requireApproval: v })}
+          label="Approve new members"
+          description="People who open an invite link wait under Join requests until an admin who manages members lets them in. In-app invites you send by username don’t need approval." />
+      </section>
     </div>
   );
 }
 
+function JoinRequestsTab() {
+  const org = useOrg()!;
+  const { data, isLoading, refetch } = useQuery({ queryKey: ['org', org.id, 'join-requests'], queryFn: () => api.get<JoinRequest[]>(`/api/orgs/${org.id}/join-requests`) });
+  useEffect(() => { if (data) set((s) => ({ pendingApprovals: { ...s.pendingApprovals, [org.id]: data.length } })); }, [data, org.id]);
+  const answer = async (r: JoinRequest, action: 'approve' | 'deny') => {
+    if (action === 'deny' && !confirm(`Deny ${r.user.displayName}’s request to join ${org.name}?`)) return;
+    try { await api.post(`/api/orgs/${org.id}/join-requests/${r.id}/${action}`); toast(action === 'approve' ? `${r.user.displayName} joined ${org.name}` : 'Request denied', 'ok'); refetch(); invalidateOrg(org.id); } catch (e) { errorToast(e); }
+  };
+  if (isLoading || !data) return <div className="center"><Spinner /></div>;
+  return (
+    <div className="stack">
+      <p className="muted small">{org.requireApproval
+        ? 'People who used an invite link and are waiting for you to let them in. Check you know who they are before approving.'
+        : 'Approval is off, so invite links add people straight away. Turn it on in General to review each person here first.'}</p>
+      {!data.length ? <Empty icon={<UserCheck size={22} />} title="No one is waiting">New requests show up here, and admins who manage members get a notification.</Empty> : (
+        <ul className="member-table">
+          {data.map((r) => (
+            <li key={r.id}>
+              <Avatar user={r.user} size={34} />
+              <span className="list-text"><span className="list-title">{r.user.displayName}</span><span className="list-sub">@{r.user.username} · asked {relative(r.createdAt)}</span></span>
+              <Button size="sm" variant="ghost" onClick={() => answer(r, 'deny')}>Deny</Button>
+              <Button size="sm" variant="primary" onClick={() => answer(r, 'approve')}>Approve</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const roleLabel = (r: Role) => (r === 'owner' ? 'Owner' : r === 'admin' ? 'Admin' : 'Member');
+
 function MembersTab() {
   const org = useOrg()!;
   const me = useStore((s) => s.me!);
-  const users = useStore((s) => s.users);
-  const roles = useStore((s) => s.members[org.id] ?? {});
   const online = useStore((s) => s.online);
+  const { data } = useQuery({ queryKey: ['org', org.id, 'members'], queryFn: () => api.get<{ members: OrgMember[] }>(`/api/orgs/${org.id}`) });
   const [q, setQ] = useState('');
-  const [menu, setMenu] = useState<{ el: HTMLElement; id: number } | null>(null);
-  const admin = org.role !== 'member';
-  const list = Object.entries(roles).map(([id, role]) => ({ ...users[+id], role } as OrgMember)).filter((u) => u.id && (!q || u.displayName.toLowerCase().includes(q.toLowerCase()) || u.username.includes(q.toLowerCase())))
+  const [menu, setMenu] = useState<{ el: HTMLElement; m: OrgMember } | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
+  const canRoles = hasPermission(org, 'roles');
+  const canMembers = hasPermission(org, 'members');
+  const owner = org.role === 'owner';
+  const list = (data?.members ?? []).filter((u) => !q || u.displayName.toLowerCase().includes(q.toLowerCase()) || u.username.includes(q.toLowerCase()))
     .sort((a, b) => Number(a.isBot) - Number(b.isBot) || a.displayName.localeCompare(b.displayName));
   const act = async (fn: () => Promise<unknown>) => { try { await fn(); invalidateOrg(org.id); } catch (e) { errorToast(e); } };
+  // Mirrors the server's rules, so the menu only offers what will work.
+  const outranks = (m: OrgMember) => owner || (m.role !== 'owner' && m.permissions.every((p) => org.permissions.includes(p)));
+  const manageable = (m: OrgMember) => !m.isBot && m.id !== me.id && ((canRoles && outranks(m)) || (canMembers && (m.role === 'member' || (m.role === 'admin' && canRoles && outranks(m)))));
+  if (!data) return <div className="center"><Spinner /></div>;
   return (
     <div className="stack">
-      <div className="row"><Input placeholder={`Search ${list.length} members`} value={q} onChange={(e) => setQ(e.target.value)} />{admin && <Button onClick={() => set({ modal: { kind: 'invite' } })}><Plus size={15} /> Invite</Button>}</div>
+      <div className="row"><Input placeholder={`Search ${list.length} members`} value={q} onChange={(e) => setQ(e.target.value)} />{canMembers && <Button onClick={() => set({ modal: { kind: 'invite' } })}><Plus size={15} /> Invite</Button>}</div>
+      {isOrgAdmin(org) && (
+        <p className="muted small">Owners can do everything. Admins can do only what their permissions allow; members can’t change the organization.</p>
+      )}
       <ul className="member-table">
         {list.map((u) => (
-          <li key={u.id}>
+          <li key={u.id} className={editing === u.id ? 'expanded' : undefined}>
             <Avatar user={u} size={34} presence />
             <span className="list-text"><span className="list-title">{u.displayName}{u.id === me.id && <span className="muted"> (you)</span>}{u.isBot && <span className="bot-tag">App</span>}</span><span className="list-sub">@{u.username}{online.has(u.id) ? ' · active' : ''}</span></span>
-            <span className={`role-pill role-${u.role}`}>{u.role === 'owner' ? 'Owner' : u.role === 'admin' ? 'Admin' : 'Member'}</span>
-            {admin && !u.isBot && u.id !== me.id && <Button size="sm" variant="ghost" onClick={(e) => setMenu({ el: e.currentTarget, id: u.id })}>Manage</Button>}
+            <span className={`role-pill role-${u.role}`} title={u.role === 'admin' ? u.permissions.map((p) => PERMISSION_INFO[p].label).join(', ') : undefined}>
+              {roleLabel(u.role)}{u.role === 'admin' ? ` · ${u.permissions.length}` : ''}
+            </span>
+            {manageable(u) && <Button size="sm" variant="ghost" onClick={(e) => setMenu({ el: e.currentTarget, m: u })}>Manage</Button>}
+            {editing === u.id && <PermissionEditor member={u} onDone={() => { setEditing(null); invalidateOrg(org.id); }} />}
           </li>
         ))}
       </ul>
       {menu && <Menu anchor={menu.el} placement="bottom-end" onClose={() => setMenu(null)} items={[
-        { header: 'Role' },
-        ...(['member', 'admin', ...(org.role === 'owner' ? ['owner'] : [])] as const).map((r) => ({
-          label: r === 'owner' ? 'Owner' : r === 'admin' ? 'Admin' : 'Member', hint: roles[menu.id] === r ? <Check size={14} /> : undefined,
-          onClick: () => act(() => api.patch(`/api/orgs/${org.id}/members/${menu.id}`, { role: r })),
-        })),
-        { divider: true },
-        { label: 'Remove from organization', danger: true, onClick: () => { if (confirm(`Remove ${users[menu.id]?.displayName} from ${org.name}?`)) act(() => api.del(`/api/orgs/${org.id}/members/${menu.id}`)); } },
+        ...(canRoles && outranks(menu.m) ? [
+          { header: 'Role' },
+          ...(['member', 'admin', ...(owner ? ['owner'] : [])] as Role[]).map((r) => ({
+            label: roleLabel(r), hint: menu.m.role === r ? <Check size={14} /> : undefined,
+            onClick: () => {
+              if (r === menu.m.role) return;
+              if (r === 'owner' && !confirm(`Make ${menu.m.displayName} an owner? Owners can do everything, including deleting ${org.name}.`)) return;
+              act(async () => { await api.patch(`/api/orgs/${org.id}/members/${menu.m.id}`, { role: r }); if (r === 'admin') setEditing(menu.m.id); });
+            },
+          })),
+          ...(menu.m.role === 'admin' ? [{ label: 'Edit permissions…', onClick: () => setEditing(menu.m.id) }] : []),
+        ] : []),
+        ...(canMembers && (menu.m.role === 'member' || (canRoles && outranks(menu.m))) ? [
+          { divider: true },
+          { label: 'Remove from organization', danger: true, onClick: () => { if (confirm(`Remove ${menu.m.displayName} from ${org.name}?`)) act(() => api.del(`/api/orgs/${org.id}/members/${menu.m.id}`)); } },
+        ] : []),
       ]} />}
+    </div>
+  );
+}
+
+/** Pick which admin permissions someone has. You can only hand out permissions you hold. */
+function PermissionEditor({ member, onDone }: { member: OrgMember; onDone: () => void }) {
+  const org = useOrg()!;
+  const [sel, setSel] = useState<AdminPermission[]>(member.permissions.length ? member.permissions : DEFAULT_ADMIN_PERMISSIONS);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    try { await api.patch(`/api/orgs/${org.id}/members/${member.id}`, { role: 'admin', permissions: sel }); toast(`Updated ${member.displayName}’s permissions`, 'ok'); onDone(); } catch (e) { errorToast(e); }
+    setBusy(false);
+  };
+  return (
+    <div className="permission-editor stack-sm">
+      {ADMIN_PERMISSIONS.map((p) => {
+        const mine = org.permissions.includes(p);
+        return (
+          <Switch key={p} checked={sel.includes(p)} onChange={(v) => mine && setSel(v ? [...sel, p] : sel.filter((x) => x !== p))}
+            label={<>{PERMISSION_INFO[p].label}{!mine && <span className="muted small"> (you don’t have this)</span>}</>}
+            description={PERMISSION_INFO[p].description} />
+        );
+      })}
+      <div className="row-end">
+        <Button variant="ghost" onClick={onDone}>Cancel</Button>
+        <Button variant="primary" loading={busy} disabled={!sel.length} onClick={save}>Save permissions</Button>
+      </div>
     </div>
   );
 }
@@ -158,7 +248,7 @@ function EmojiTab() {
                 <img src={e.url} alt="" />
                 <code>:{e.name}:</code>
                 <span className="muted small">{users[e.createdBy]?.displayName ?? ''}</span>
-                {(e.createdBy === me.id || org.role !== 'member') && <button className="icon-btn" title="Delete" onClick={() => { if (confirm(`Delete :${e.name}:?`)) api.del(`/api/orgs/${org.id}/emoji/${e.id}`).then(() => reloadEmoji(org.id)).catch(errorToast); }}><Trash2 size={15} /></button>}
+                {(e.createdBy === me.id || hasPermission(org, 'moderation')) && <button className="icon-btn" title="Delete" onClick={() => { if (confirm(`Delete :${e.name}:?`)) api.del(`/api/orgs/${org.id}/emoji/${e.id}`).then(() => reloadEmoji(org.id)).catch(errorToast); }}><Trash2 size={15} /></button>}
               </li>
             ))}
           </ul>

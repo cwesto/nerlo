@@ -88,13 +88,15 @@ fi
 ip=$(hostname -I 2>/dev/null | awk '{print $1}')
 cat <<MSG
 
-  Open http://${ip:-this-server}:${port} and create the first account (it becomes the server admin).
+  Next: turn on HTTPS, then claim the server right away. The first account becomes the server admin.
+  Sign-up is invite-only and new members need admin approval by default.
+  Full walkthrough: docs/hosting-your-own-server.md
 
   Settings:   sudo nano $ENV_FILE   then   sudo systemctl restart hearth
   Logs:       journalctl -u hearth -f
-  Admin:      sudo hearth-admin users | reset-password <user> | make-admin <user> | backup
+  Admin:      sudo hearth-admin users | orgs | create-invite <org> | reset-password <user> | make-admin <user> | backup
   Backups:    nightly to $DATA_DIR/backups (14 kept)
-  HTTPS:      see deploy/Caddyfile, or docs/self-hosting.md for Tailscale
+  HTTPS:      Caddy, Cloudflare Tunnel or Tailscale: docs/hosting-your-own-server.md#step-6-turn-on-https
 MSG
 [[ ${fresh:-0} == 1 ]] && echo "  Tip: set HEARTH_PUBLIC_URL in $ENV_FILE once you have a domain or Tailscale name."
 exit 0

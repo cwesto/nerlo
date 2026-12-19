@@ -1,6 +1,7 @@
 {
   "name": "@hearth/desktop",
   "productName": "Hearth",
+  "desktopName": "hearth.desktop",
   "version": "0.1.0",
   "private": true,
   "description": "Hearth desktop app",
@@ -92,6 +93,7 @@
         }
       },
       "executableName": "hearth",
+      "syncDesktopName": true,
       "artifactName": "Hearth-${version}-${arch}.${ext}"
     },
     "win": {

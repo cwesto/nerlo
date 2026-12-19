@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { createReadStream, existsSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import { requireAuth, requireOrg, tokenFromRequest, userForToken } from '../auth.ts';
+import { requireAuth, requireOrg, can, tokenFromRequest, userForToken } from '../auth.ts';
 import { all, one, run, now } from '../db.ts';
 import { saveUpload, INLINE_TYPES } from '../files.ts';
 import { config } from '../config.ts';
@@ -81,10 +81,10 @@ export default async function (app: FastifyInstance) {
 
   app.delete('/api/orgs/:id/emoji/:emojiId', { preHandler: requireAuth }, async (req) => {
     const { id } = parse(idParam, req.params);
-    const role = requireOrg(id, req.user.id);
+    requireOrg(id, req.user.id);
     const e = one('SELECT * FROM custom_emoji WHERE id = ? AND org_id = ?', Number((req.params as any).emojiId), id);
     if (!e) throw notFound();
-    if (e.created_by !== req.user.id && role === 'member') throw forbidden();
+    if (e.created_by !== req.user.id && !can(id, req.user.id, 'moderation')) throw forbidden();
     run('DELETE FROM custom_emoji WHERE id = ?', e.id);
     emitTo(all<{ user_id: number }>('SELECT user_id FROM org_members WHERE org_id = ?', id).map((r) => r.user_id), 'emoji:update', { orgId: id });
     return { ok: true };

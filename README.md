@@ -1,5 +1,8 @@
 # Hearth
 
+> **There is no shared Hearth server.** Each organization runs Hearth on its own server and its members connect their
+> apps to that server's address. To set one up, follow **[docs/hosting-your-own-server.md](docs/hosting-your-own-server.md)**.
+
 Team chat you host yourself: organizations, channels, direct messages, threads, interest groups,
 custom emoji, voice huddles and a GitHub bot. It runs as one small Node server with a SQLite database,
 and comes as desktop apps for macOS, Linux and Windows and an iOS app. In a browser, your server shows a download page
@@ -11,7 +14,7 @@ and comes as desktop apps for macOS, Linux and Windows and an iOS app. In a brow
 
 - **End-to-end encrypted DMs.** Direct and group messages are encrypted on your devices, with keys unlocked by signing in (your password never leaves the device). There are safety numbers for verifying people, and warnings when someone's key changes. Channels, files and tokens are encrypted on the server's disk. See [docs/security.md](docs/security.md).
 - **Two-factor sign-in** with any authenticator app, plus one-time recovery codes.
-- **Organizations.** Create as many as you like, invite people from inside the app (by username or invite link), and switch between them from the top-left menu or the rail. Roles are owner, admin and member.
+- **Organizations you control.** Your server is closed by default: sign-up needs an invite, only the server admin creates organizations, and admins approve each person who joins with an invite link. Roles are owner, admin and member, and each admin gets only the permissions an owner chooses (members, admins, channels, moderation, settings, integrations).
 - **Channels:** public and private, with topics, pins, archiving, unread and mention counts. **Direct messages** work one-on-one and in groups of up to 9 people.
 - **Threads, @mentions, @here/@channel**, markdown (bold, italics, code blocks, quotes, lists), edits, deletes, link previews, file and image uploads with drag and drop and paste.
 - **Voice messages, polls, forwarding**, **saved messages with reminders**, **scheduled messages**, **disappearing messages** in DMs, and **read receipts** in DMs (mutual: turn yours off and you don't see others').
@@ -34,7 +37,7 @@ npm install
 npm run dev
 ```
 
-Run `npm run desktop` and connect the app to http://localhost:5173. The first account you create becomes the server admin. The API runs on port 4000 and Vite proxies to it. Data goes to `./data`.
+Run `npm run desktop` and connect the app to http://localhost:5173. The first account you create becomes the server admin. Sign-up is invite-only by default; put `HEARTH_SIGNUP=open` in `.env` to sign up test accounts freely. The API runs on port 4000 and Vite proxies to it. Data goes to `./data`.
 In a browser, http://localhost:5173 shows the download page. To develop in the browser instead, put `HEARTH_BROWSER_ACCESS=open` in `.env`.
 
 ```sh
@@ -45,14 +48,20 @@ npm run build     # production web build → apps/web/dist (the server serves it
 npm start         # production server on :4000
 ```
 
-## Hosting on your Ubuntu server
+## Hosting your organization's server
+
+Every organization hosts its own Hearth. **[docs/hosting-your-own-server.md](docs/hosting-your-own-server.md)** walks
+through it end to end: choosing a VPS or your own hardware, securing it, DNS, installing, HTTPS, claiming the server,
+inviting and approving people, and choosing admins and their permissions.
+
+The short version, on Ubuntu Server:
 
 ```sh
 git clone <this repo> hearth && cd hearth
 sudo ./deploy/install.sh
 ```
 
-This installs Node if needed, sets up a `hearth` system user, builds the app, and starts it as a systemd service on port 4000. It also schedules a nightly backup. Run the script again after `git pull` to update. See **[docs/self-hosting.md](docs/self-hosting.md)** for HTTPS and remote access (your own domain through Cloudflare Tunnel, Tailscale, or Caddy), backups and restoring.
+This installs Node if needed, sets up a `hearth` system user, builds the app, and starts it as a systemd service on port 4000. It also schedules a nightly backup. Run the script again after `git pull` to update. See [docs/self-hosting.md](docs/self-hosting.md) for more on HTTPS options, backups and restoring, and [deploy/docker/README.md](deploy/docker/README.md) to run it in Docker.
 
 ## Apps
 
@@ -64,11 +73,11 @@ This installs Node if needed, sets up a `hearth` system user, builds the app, an
 | Windows | `apps/desktop` → NSIS installer (x64 and arm64) | [docs/desktop.md](docs/desktop.md) |
 | iOS | `apps/mobile` (Capacitor) → Xcode project | [docs/ios.md](docs/ios.md) |
 
-Every app connects to the same server and offers the same features, so anyone can message anyone from any device. On first launch, each native app asks for your server's address.
+The apps don't come tied to any server. On first launch, each one asks for a server address, and everyone in your organization enters yours. Every app offers the same features, so your team can message each other from any device.
 
 ## GitHub
 
-An org admin opens **Organization settings → GitHub** and pastes a fine-grained personal access token. They then choose which repos post to which channels. See [docs/github.md](docs/github.md).
+An owner, or an admin with the **Integrations** permission, opens **Organization settings → GitHub** and pastes a fine-grained personal access token. They then choose which repos post to which channels. See [docs/github.md](docs/github.md).
 
 ## Project layout
 

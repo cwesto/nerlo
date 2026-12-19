@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs a Hearth admin command inside the running container. Symlink it to /usr/local/bin/hearth-admin.
-# Usage: hearth-admin users | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
+# Usage: hearth-admin users | orgs | create-invite <org> [days] | make-owner <user> <org> | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
 #                     | backup [keep] [--no-key] | show-secret
 #                     | publish-downloads <release-folder on this machine>
 #                     | export-backups <folder on this machine>

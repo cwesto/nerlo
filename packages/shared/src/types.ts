@@ -17,6 +17,35 @@ export interface User {
 
 export type Role = 'owner' | 'admin' | 'member';
 
+/**
+ * What an admin may do. Owners can do everything; members can do none of it; each admin holds the
+ * permissions an owner (or an admin with `roles`) gave them.
+ */
+export const ADMIN_PERMISSIONS = ['members', 'roles', 'channels', 'moderation', 'settings', 'integrations'] as const;
+export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
+
+export const PERMISSION_INFO: Record<AdminPermission, { label: string; description: string }> = {
+  members: { label: 'Manage members', description: 'Invite people, create invite links, approve or deny join requests, and remove members.' },
+  roles: { label: 'Manage admins', description: 'Make members admins and choose their permissions (only permissions they hold themselves).' },
+  channels: { label: 'Manage channels and groups', description: 'Rename, archive and change membership of any channel or group.' },
+  moderation: { label: 'Moderate messages', description: 'Delete anyone’s messages, close anyone’s polls and remove any custom emoji.' },
+  settings: { label: 'Organization settings', description: 'Change the name, icon and color, and whether new members need approval.' },
+  integrations: { label: 'Integrations', description: 'Connect GitHub and choose which repositories post to which channels.' },
+};
+
+/** Permissions a newly promoted admin gets unless someone picks others. */
+export const DEFAULT_ADMIN_PERMISSIONS: AdminPermission[] = ['members', 'channels', 'moderation'];
+
+export function hasPermission(m: { role: Role; permissions?: AdminPermission[] } | null | undefined, p: AdminPermission): boolean {
+  if (!m) return false;
+  if (m.role === 'owner') return true;
+  return m.role === 'admin' && !!m.permissions?.includes(p);
+}
+
+/** Holds at least one admin permission (sees organization settings). */
+export const isOrgAdmin = (m: { role: Role; permissions?: AdminPermission[] } | null | undefined) =>
+  !!m && (m.role === 'owner' || (m.role === 'admin' && !!m.permissions?.length));
+
 export interface Org {
   id: ID;
   name: string;
@@ -24,11 +53,31 @@ export interface Org {
   iconUrl: string | null;
   color: string;
   role: Role;
+  permissions: AdminPermission[]; // my permissions here (all of them for owners)
+  requireApproval: boolean; // people joining with an invite link wait for an admin to approve them
 }
 
 export interface OrgMember extends User {
   role: Role;
+  permissions: AdminPermission[];
   joinedAt: number;
+}
+
+/** Someone asking to join an organization (they used an invite link and an admin must approve them). */
+export interface JoinRequest {
+  id: ID;
+  orgId: ID;
+  user: User;
+  createdAt: number;
+}
+
+/** A request of mine that an admin hasn't answered yet. */
+export interface MyJoinRequest {
+  id: ID;
+  orgId: ID;
+  orgName: string;
+  orgColor: string;
+  createdAt: number;
 }
 
 export type ChannelKind = 'channel' | 'dm' | 'group_dm';
@@ -280,6 +329,8 @@ export interface ServerEvents {
   'emoji:update': (o: { orgId: ID }) => void;
   'groups:update': (o: { orgId: ID }) => void;
   'invite:new': (i: PendingInvite) => void;
+  'join:request': (p: { orgId: ID }) => void; // to admins who can approve it
+  'join:resolved': (p: { orgId: ID; approved: boolean; orgName: string }) => void; // to the person who asked
   'huddle:state': (h: Huddle | { channelId: ID; participants: [] }) => void;
   'huddle:signal': (p: { from: ID; channelId: ID; data: RTCSignal }) => void;
   'huddle:peer-left': (p: { channelId: ID; userId: ID }) => void;

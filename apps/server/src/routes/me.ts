@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { DEFAULT_PREFS } from '@hearth/shared';
 import { all, one, run, now, tx } from '../db.ts';
 import { requireAuth, hashPassword, verifyPassword, createSession, setSessionCookie } from '../auth.ts';
-import { getMe, getUser, toUser, toOrg, USER_COLS } from '../model.ts';
+import { getMe, getUser, toUser, orgFor, USER_COLS } from '../model.ts';
 import { BRAND } from '@hearth/shared';
 import { deriveAuthKey, KDF_ITERS, newKdfSalt } from '../kdf.ts';
 import { newRecoveryCodes, hashRecoveryCode, newTotpSecret, otpauthUri, verifyTotp } from '../totp.ts';
@@ -134,8 +134,19 @@ export default async function (app: FastifyInstance) {
     if (action === 'accept') {
       const { addOrgMember } = await import('./orgs.ts');
       addOrgMember(inv.org_id, req.user.id);
-      return { ok: true, org: toOrg({ ...one('SELECT * FROM orgs WHERE id = ?', inv.org_id), role: 'member' }) };
+      return { ok: true, org: orgFor(inv.org_id, req.user.id) };
     }
+    return { ok: true };
+  });
+
+  // Join requests of mine still waiting for an admin.
+  app.get('/api/me/join-requests', async (req) => {
+    const { myJoinRequests } = await import('./orgs.ts');
+    return myJoinRequests(req.user.id);
+  });
+
+  app.delete('/api/me/join-requests/:id', async (req) => {
+    run('DELETE FROM join_requests WHERE id = ? AND user_id = ?', Number((req.params as any).id), req.user.id);
     return { ok: true };
   });
 

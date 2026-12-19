@@ -38,6 +38,32 @@ switch (cmd) {
     console.log(`@${u.username} ${cmd === 'make-admin' ? 'is now' : 'is no longer'} a server admin`);
     break;
   }
+  case 'orgs':
+    for (const o of all(`SELECT o.id, o.name, o.slug, o.require_approval, (SELECT COUNT(*) FROM org_members WHERE org_id = o.id) n,
+        (SELECT COUNT(*) FROM join_requests WHERE org_id = o.id) pending FROM orgs o ORDER BY o.id`))
+      console.log(`${String(o.id).padStart(4)}  ${o.slug.padEnd(24)} ${o.name.padEnd(28)} ${o.n} members${o.pending ? `, ${o.pending} waiting for approval` : ''}${o.require_approval ? '' : '  [no approval]'}`);
+    break;
+  case 'create-invite': {
+    // An invite link from the command line, for when nobody can sign in to make one.
+    const o = one<{ id: number; name: string }>('SELECT id, name FROM orgs WHERE slug = ? OR CAST(id AS TEXT) = ?', arg ?? '', arg ?? '');
+    if (!o) { console.error('No such organization (give its slug or id; see `orgs`)'); process.exit(1); }
+    const days = Number(arg2 ?? 7);
+    const code = randomBytes(9).toString('base64url');
+    run('INSERT INTO invites (code, org_id, max_uses, expires_at, created_at) VALUES (?,?,?,?,?)', code, o.id, 1, days > 0 ? Date.now() + days * 864e5 : null, Date.now());
+    console.log(`Single-use invite to ${o.name}${days > 0 ? `, valid ${days} days` : ''}:\n  ${config.publicUrl || 'https://<your server>'}/invite/${code}`);
+    break;
+  }
+  case 'make-owner': {
+    // Recover an organization whose owners are gone: make <user> an owner of <org>.
+    const u = user(arg); if (!u) { console.error('No such user'); process.exit(1); }
+    const o = one<{ id: number; name: string }>('SELECT id, name FROM orgs WHERE slug = ? OR CAST(id AS TEXT) = ?', arg2 ?? '', arg2 ?? '');
+    if (!o) { console.error('No such organization'); process.exit(1); }
+    run(`INSERT INTO org_members (org_id, user_id, role, permissions, position, joined_at) VALUES (?,?,'owner','[]',999,?)
+      ON CONFLICT (org_id, user_id) DO UPDATE SET role = 'owner', permissions = '[]'`, o.id, u.id, Date.now());
+    run('DELETE FROM join_requests WHERE org_id = ? AND user_id = ?', o.id, u.id);
+    console.log(`@${u.username} is now an owner of ${o.name}`);
+    break;
+  }
   case 'backup': {
     // A consistent snapshot of the database (safe while the server runs) plus the uploads folder.
     // Keeps the newest N backups (default 14) in the target directory.
@@ -75,6 +101,9 @@ switch (cmd) {
   disable-2fa <user>                 turn off two-factor sign-in (lost authenticator)
   make-admin <user>                  grant server admin
   remove-admin <user>                revoke server admin
+  orgs                               list organizations
+  create-invite <org> [days]         print a single-use invite link (default: valid 7 days; 0 = no expiry)
+  make-owner <user> <org>            make someone an owner of an organization (recovery)
   backup [dir] [keep] [--no-key]     snapshot the database, uploads and secret key (default: data/backups, keep 14)
   show-secret                        print the secret key (store it somewhere safe, apart from off-site backups)
   publish-downloads [release-dir]    offer the desktop installers on the download page (default: apps/desktop/release)`);

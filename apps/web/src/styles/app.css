@@ -415,6 +415,8 @@ a.card-title svg { color: var(--text-3); }
 .member-table li:first-child { border-top: 0; }
 .member-table.compact li { padding: 7px 12px; cursor: default; }
 .member-table li.disabled { opacity: .55; }
+.member-table li.expanded { flex-wrap: wrap; background: var(--bg-sunken); }
+.permission-editor { flex-basis: 100%; padding: 10px 0 4px 45px; }
 .role-pill { font-size: 0.72rem; font-weight: 650; padding: 2px 8px; border-radius: 99px; background: var(--bg-active); color: var(--text-2); margin-left: 6px; white-space: nowrap; }
 .role-owner { background: color-mix(in oklab, var(--accent) 15%, transparent); color: var(--accent); }
 .role-admin { background: color-mix(in oklab, #0369a1 14%, transparent); color: color-mix(in oklab, #0369a1 80%, var(--text)); }

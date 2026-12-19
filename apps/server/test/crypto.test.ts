@@ -6,6 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-crypto-'));
+// These suites cover other features on an open server; test/hosting.test.ts covers the closed defaults.
+process.env.HEARTH_SIGNUP = 'open';
+process.env.HEARTH_ORG_CREATION = 'anyone';
+process.env.HEARTH_JOIN_APPROVAL = 'off';
 const C = await import('../../web/src/lib/crypto.ts');
 const { deriveAuthKey } = await import('../src/kdf.ts');
 

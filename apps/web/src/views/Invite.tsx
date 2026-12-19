@@ -9,6 +9,7 @@ export function InvitePage({ code, signedIn }: { code: string; signedIn: boolean
   const [info, setInfo] = useState<{ org: { id: number; name: string; color: string; iconUrl: string | null; members: number } } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(false);
   const [, navigate] = useLocation();
 
   useEffect(() => { api.get(`/api/invites/${code}`).then(setInfo).catch((e) => setError(e.message)); }, [code]);
@@ -16,14 +17,16 @@ export function InvitePage({ code, signedIn }: { code: string; signedIn: boolean
   async function accept() {
     setBusy(true);
     try {
-      const org = await api.post(`/api/invites/${code}/accept`);
+      const r = await api.post(`/api/invites/${code}/accept`);
       await refreshOrgs();
-      navigate(`/o/${org.slug}`);
+      if (r.pending) { setPending(true); setBusy(false); return; }
+      navigate(`/o/${r.slug}`);
     } catch (e: any) { setError(e.message); setBusy(false); }
   }
 
   if (error) return <AuthShell><h1>Invite unavailable</h1><p className="auth-sub">{error}</p><Button onClick={() => navigate('/')}>Go home</Button></AuthShell>;
   if (!info) return <div className="boot"><Spinner size={22} /></div>;
+  if (pending) return <AuthShell><h1>Request sent</h1><p className="auth-sub">An admin of {info.org.name} needs to approve you before you can join. You’ll be let in as soon as they do.</p><Button onClick={() => navigate('/welcome')}>OK</Button></AuthShell>;
   if (!signedIn) return <AuthPage mode="signup" inviteCode={code} orgName={info.org.name} onDone={() => navigate('/')} />;
   return (
     <AuthShell>

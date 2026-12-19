@@ -4,6 +4,8 @@ import type { User, Me, Channel, Message, Reaction, Org, Group, Prefs, Role, Pol
 import { openJson, openText } from './seal.ts';
 import { DEFAULT_PREFS } from '@hearth/shared';
 import { forbidden, notFound } from './errors.ts';
+import { ADMIN_PERMISSIONS } from '@hearth/shared';
+import { can, parsePermissions } from './auth.ts';
 
 // Expects the users table aliased as `u`.
 export const USER_COLS = `u.id, u.username, u.display_name, u.avatar_url, u.status_text, u.status_emoji, u.status_expires_at, u.dnd_until, u.is_bot, u.is_admin,
@@ -36,17 +38,33 @@ export function getMe(id: number): Me {
 }
 
 export function orgUsers(orgId: number) {
-  return all(`SELECT ${USER_COLS}, m.role, m.joined_at
+  return all(`SELECT ${USER_COLS}, m.role, m.permissions, m.joined_at
     FROM org_members m JOIN users u ON u.id = m.user_id WHERE m.org_id = ? AND u.disabled = 0 ORDER BY u.display_name COLLATE NOCASE`, orgId)
-    .map((r) => ({ ...toUser(r), role: r.role as Role, joinedAt: r.joined_at }));
+    .map((r) => ({ ...toUser(r), role: r.role as Role, permissions: permissionsFor(r.role, r.permissions), joinedAt: r.joined_at }));
 }
 
+const permissionsFor = (role: Role, raw: string | null | undefined) =>
+  role === 'owner' ? [...ADMIN_PERMISSIONS] : role === 'admin' ? parsePermissions(raw) : [];
+
+/** Expects an orgs row joined with the viewer's org_members row (role, permissions). */
 export function toOrg(r: any): Org {
-  return { id: r.id, name: r.name, slug: r.slug, iconUrl: r.icon_url, color: r.color, role: r.role };
+  return {
+    id: r.id, name: r.name, slug: r.slug, iconUrl: r.icon_url, color: r.color, role: r.role,
+    permissions: permissionsFor(r.role, r.permissions), requireApproval: !!r.require_approval,
+  };
 }
+
+const ORG_SQL = `SELECT o.*, m.role, m.permissions FROM orgs o JOIN org_members m ON m.org_id = o.id WHERE m.user_id = ?`;
 
 export function userOrgs(userId: number): Org[] {
-  return all(`SELECT o.*, m.role FROM orgs o JOIN org_members m ON m.org_id = o.id WHERE m.user_id = ? ORDER BY m.position, m.joined_at`, userId).map(toOrg);
+  return all(`${ORG_SQL} ORDER BY m.position, m.joined_at`, userId).map(toOrg);
+}
+
+/** The org as one member sees it. */
+export function orgFor(orgId: number, userId: number): Org {
+  const r = one(`${ORG_SQL} AND o.id = ?`, userId, orgId);
+  if (!r) throw notFound('Organization not found');
+  return toOrg(r);
 }
 
 // ---------- channels ----------
@@ -183,8 +201,8 @@ export function getMessage(id: number): Message {
   return serializeMessages([r])[0];
 }
 
+/** The author, or an admin who may moderate messages. */
 export function assertOwnerOrAdmin(authorId: number, userId: number, orgId: number) {
   if (authorId === userId) return;
-  const role = one<{ role: string }>('SELECT role FROM org_members WHERE org_id = ? AND user_id = ?', orgId, userId)?.role;
-  if (role !== 'admin' && role !== 'owner') throw forbidden();
+  if (!can(orgId, userId, 'moderation')) throw forbidden();
 }

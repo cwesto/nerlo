@@ -1,5 +1,6 @@
-# Hearth on the home server, next to InterOrbital. Reached only through the shared Cloudflare Tunnel (no ports published).
-# Needs the "web" network that /srv/cloudflared creates (see InterOrbital's deploy/cloudflared), so start that first.
+# Hearth in Docker, reached through a Cloudflare Tunnel container on the same "web" network (no ports published).
+# Create the network first if nothing else has: docker network create web
+# To publish a port instead of using a tunnel, add  ports: ["127.0.0.1:4000:4000"]  and put Caddy in front.
 # Settings: copy ../../.env.example to hearth.env next to this file (see README.md).
 name: hearth
 services:

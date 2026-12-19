@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs a Hearth admin command as the service user with the server's settings.
-# Usage: sudo hearth-admin users | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
+# Usage: sudo hearth-admin users | orgs | create-invite <org> [days] | make-owner <user> <org> | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
 #                          | backup [dir] [keep] [--no-key] | show-secret
 #                          | publish-downloads [release-dir]
 set -euo pipefail

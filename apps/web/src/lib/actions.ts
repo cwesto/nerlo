@@ -1,14 +1,15 @@
 import { forgetPushToken } from './mobile';
-import type { Channel, CustomEmoji, ID, Me, Message, Org, OrgMember, PendingInvite, Prefs, Attachment, Forwarded, SecretPayload } from '@hearth/shared';
+import { hasPermission } from '@hearth/shared';
+import type { Channel, CustomEmoji, ID, Me, Message, MyJoinRequest, Org, OrgMember, PendingInvite, Prefs, Attachment, Forwarded, SecretPayload } from '@hearth/shared';
 import { encryptFor, rememberSent, sendMode, forgetDevice, initE2ee, type ClientMessage } from './e2ee';
 import { api } from './api';
 import { get, set, upsertChannel, upsertMessages, upsertUsers, mergeIds, addMessage, errorToast } from './store';
 import { applyPrefs } from './theme';
 
 export async function bootstrap() {
-  const r = await api.get<{ user: Me; orgs: Org[]; online: ID[]; huddles: any[] }>('/api/bootstrap');
+  const r = await api.get<{ user: Me; orgs: Org[]; joinRequests: MyJoinRequest[]; online: ID[]; huddles: any[] }>('/api/bootstrap');
   upsertUsers([r.user]);
-  set({ me: r.user, orgs: r.orgs, online: new Set(r.online), huddles: Object.fromEntries(r.huddles.map((h) => [h.channelId, h])) });
+  set({ me: r.user, orgs: r.orgs, joinRequests: r.joinRequests ?? [], online: new Set(r.online), huddles: Object.fromEntries(r.huddles.map((h) => [h.channelId, h])) });
   applyPrefs(r.user.prefs);
   api.get<PendingInvite[]>('/api/me/invites').then((invites) => set({ invites })).catch(() => {});
   initE2ee(r.user.id).catch((e) => console.warn('encryption setup failed', e));
@@ -19,8 +20,8 @@ export async function bootstrap() {
 }
 
 export async function refreshOrgs() {
-  const r = await api.get<{ orgs: Org[] }>('/api/bootstrap');
-  set({ orgs: r.orgs });
+  const r = await api.get<{ orgs: Org[]; joinRequests: MyJoinRequest[] }>('/api/bootstrap');
+  set({ orgs: r.orgs, joinRequests: r.joinRequests ?? [] });
   return r.orgs;
 }
 
@@ -48,6 +49,10 @@ export async function loadOrg(orgId: ID, force = false) {
         orgs: s.orgs.map((o) => (o.id === orgId ? detail.org : o)),
       };
     });
+    if (hasPermission(detail.org, 'members')) {
+      api.get<unknown[]>(`/api/orgs/${orgId}/join-requests`)
+        .then((list) => set((s) => ({ pendingApprovals: { ...s.pendingApprovals, [orgId]: list.length } }))).catch(() => {});
+    }
   } catch (e) {
     loadedOrgs.delete(orgId);
     throw e;

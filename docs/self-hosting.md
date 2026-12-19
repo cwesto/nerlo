@@ -1,5 +1,8 @@
 # Self-hosting on Ubuntu Server
 
+> New to running a server? Start with **[hosting-your-own-server.md](hosting-your-own-server.md)**, the complete
+> step-by-step guide. This page is the reference for the installer, HTTPS options and backups.
+
 > Already running other sites in Docker behind a Cloudflare Tunnel? Use [deploy/docker/README.md](../deploy/docker/README.md)
 > instead of the installer below.
 
@@ -22,15 +25,17 @@ The installer:
 
 Then publish the desktop installers (see [desktop.md](desktop.md)) and open `http://<server-ip>:4000` in a browser.
 It shows the download page: install the app, connect it to `http://<server-ip>:4000` and create your account there.
-The first account becomes the server admin. Create your organization and invite people from the organization menu
-(top left) → **Invite people**.
+The first account becomes the server admin, so create it straight away. Create your organization and invite people from the organization menu
+(top left) → **Invite people**. People who use an invite link wait for an admin to approve them under
+**Organization settings → Join requests**.
 
 Hearth is apps-only by default: browsers get the download page, not the chat. To allow the full app in a browser too,
 set `HEARTH_BROWSER_ACCESS=open` in `/etc/hearth/hearth.env` and restart. This is a choice about where people use
 Hearth, not a security barrier: anyone with an account could still reach the API from other software.
 
-To lock down sign-ups once your team is on board, set `HEARTH_SIGNUP=invite` in `/etc/hearth/hearth.env`, then
-`sudo systemctl restart hearth`. After that, new accounts need an invite link from an org admin.
+The server is closed by default: new accounts need an invite link (`HEARTH_SIGNUP=invite`), only server admins create
+organizations (`HEARTH_ORG_CREATION=admins`), and new organizations approve each person who joins with a link
+(`HEARTH_JOIN_APPROVAL=on`). See [hosting-your-own-server.md](hosting-your-own-server.md#step-9-bring-people-in).
 
 ## Updating
 
@@ -180,6 +185,9 @@ sudo hearth-admin users                        # list accounts
 sudo hearth-admin reset-password alice         # prints a new temporary password (see below)
 sudo hearth-admin disable-2fa alice            # lost their phone and recovery codes
 sudo hearth-admin make-admin alice             # server admin (user management, stats)
+sudo hearth-admin orgs                         # organizations and pending join requests
+sudo hearth-admin create-invite acme 3         # single-use invite link to the "acme" org, valid 3 days
+sudo hearth-admin make-owner alice acme        # recovery: make alice an owner of acme
 journalctl -u hearth -f                        # logs
 sudo systemctl restart hearth
 ```

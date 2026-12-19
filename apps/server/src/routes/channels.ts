@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { channelName } from '@hearth/shared';
 import { all, one, run, now, tx } from '../db.ts';
-import { requireAuth, requireOrg, orgRole } from '../auth.ts';
+import { requireAuth, requireOrg, can } from '../auth.ts';
 import { assertCanRead, channelAudience, getChannelRow, isChannelMember, isRestricted, serializeChannel, serializeMessages, type ChannelRow } from '../model.ts';
 import { channelMemberIds } from '../model.ts';
 import { parse, z, idParam } from '../validate.ts';
@@ -10,8 +10,7 @@ import { emitTo } from '../realtime.ts';
 import { emitChannelUpdate, joinChannel } from '../messaging.ts';
 
 function canManage(c: ChannelRow, userId: number) {
-  const role = orgRole(c.org_id, userId);
-  if (role === 'admin' || role === 'owner') return true;
+  if (can(c.org_id, userId, 'channels')) return true;
   const creator = one<{ created_by: number }>('SELECT created_by FROM channels WHERE id = ?', c.id)?.created_by;
   return creator === userId;
 }

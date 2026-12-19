@@ -5,6 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=cwesto
+# The account that owns /srv/hearth and is in the docker group. Change it before installing this unit.
+User=hearth-deploy
 Environment=REPO=/srv/hearth
 ExecStart=/srv/hearth/deploy/docker/update.sh

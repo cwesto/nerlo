@@ -2,9 +2,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ChevronDown, Hash, Lock, Search, SquarePen, AtSign, Bookmark, Users, Settings, Bell, BellOff, Check, LogOut, Keyboard, Shield, Server, UserPlus, Building2, LogIn, Headphones, Compass, Moon, Mail, Download } from 'lucide-react';
-import { BRAND, type Channel, type Message } from '@hearth/shared';
+import { BRAND, hasPermission, isOrgAdmin, type Channel, type Message } from '@hearth/shared';
 import { set, useStore, useOrg, displayName } from '../lib/store';
-import { useGroups, useSaved } from '../lib/queries';
+import { useGroups, useSaved, useServerConfig } from '../lib/queries';
 import { logout } from '../lib/actions';
 import { plainText } from '../lib/plain';
 import { isNativeMobile, changeServerMobile } from '../lib/mobile';
@@ -43,6 +43,8 @@ export function Sidebar() {
   const { data: saved } = useSaved();
   const upcoming = (saved ?? []).filter((i) => i.remindAt && !i.notified).length;
   const dnd = useDnd();
+  const cfg = useServerConfig().data;
+  const approvals = useStore((s) => (s.orgId ? s.pendingApprovals[s.orgId] ?? 0 : 0));
 
   const mine = useMemo(() => Object.values(allChannels).filter((c) => c.orgId === org?.id && c.isMember), [allChannels, org?.id]);
   const list = useMemo(() => mine
@@ -50,7 +52,9 @@ export function Sidebar() {
     .sort((a, b) => (b.lastMessageId || 0) - (a.lastMessageId || 0) || a.name.localeCompare(b.name)), [mine, filter]);
   if (!org) return null;
   const activeId = Number(loc.match(/\/c\/(\d+)/)?.[1]);
-  const isAdmin = org.role !== 'member';
+  const isAdmin = isOrgAdmin(org);
+  // On a server run by one organization, only its server admin starts new organizations (HEARTH_ORG_CREATION).
+  const canCreateOrg = me.isAdmin || cfg?.orgCreation === 'anyone';
   const otherUnread = orgs.some((o) => o.id !== org.id && Object.values(allChannels).some((c) => c.orgId === o.id && c.unread && !c.muted));
   const pickFilter = (f: Filter) => { setFilter(f); localStorage.setItem(FILTER_KEY, f); };
 
@@ -62,11 +66,12 @@ export function Sidebar() {
       onClick: () => navigate(`/o/${o.slug}`),
     })),
     { divider: true },
-    { label: 'Invite people', icon: <UserPlus size={16} />, onClick: () => set({ modal: { kind: 'invite' } }) },
+    ...(hasPermission(org, 'members') ? [{ label: 'Invite people', icon: <UserPlus size={16} />, onClick: () => set({ modal: { kind: 'invite' } }) }] : []),
+    ...(approvals > 0 ? [{ label: `Join requests (${approvals})`, icon: <Mail size={16} />, onClick: () => set({ modal: { kind: 'org-settings', tab: 'requests' } }) }] : []),
     ...(isAdmin ? [{ label: 'Organization settings', icon: <Settings size={16} />, onClick: () => set({ modal: { kind: 'org-settings' } }) }] : []),
     { divider: true },
     ...(invites.length ? [{ label: `Pending invites (${invites.length})`, icon: <Mail size={16} />, onClick: () => navigate('/welcome') }] : []),
-    { label: 'Create an organization', icon: <Building2 size={16} />, onClick: () => set({ modal: { kind: 'create-org' } }) },
+    ...(canCreateOrg ? [{ label: 'Create an organization', icon: <Building2 size={16} />, onClick: () => set({ modal: { kind: 'create-org' } }) }] : []),
     { label: 'Join with an invite', icon: <LogIn size={16} />, onClick: () => set({ modal: { kind: 'join-org' } }) },
   ];
 
@@ -77,7 +82,7 @@ export function Sidebar() {
           <OrgBadge org={org} size={30} />
           <span className="org-pill-name">{org.name}</span>
           <ChevronDown size={15} className="muted" />
-          {(otherUnread || invites.length > 0) && <span className="org-pill-dot" title="Activity in your other organizations" />}
+          {(otherUnread || invites.length > 0 || approvals > 0) && <span className="org-pill-dot" title="Activity in your other organizations" />}
         </button>
         <IconButton label="New conversation" className="inbox-new" onClick={(e) => setNewMenu(e.currentTarget)}><SquarePen size={18} /></IconButton>
       </header>

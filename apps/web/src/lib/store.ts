@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Channel, CustomEmoji, Huddle, ID, Me, Message, Org, PendingInvite, Prefs, Role, User } from '@hearth/shared';
+import type { Channel, CustomEmoji, Huddle, ID, Me, Message, MyJoinRequest, Org, PendingInvite, Prefs, Role, User } from '@hearth/shared';
 import { DEFAULT_PREFS } from '@hearth/shared';
 import type { ClientMessage } from './e2ee';
 
@@ -41,6 +41,8 @@ interface State {
   huddles: Record<ID, Huddle>;
   emoji: Record<ID, CustomEmoji[]>;
   invites: PendingInvite[];
+  joinRequests: MyJoinRequest[]; // mine, waiting for an admin
+  pendingApprovals: Record<ID, number>; // orgId -> join requests waiting for me to review (if I may)
   panel: Panel;
   modal: Modal;
   connected: boolean;
@@ -50,7 +52,7 @@ interface State {
 
 export const useStore = create<State>(() => ({
   me: null, orgs: [], orgId: null, users: {}, members: {}, channels: {}, messages: {}, lists: {}, threads: {},
-  online: new Set(), typing: {}, huddles: {}, emoji: {}, invites: [], panel: null, modal: null, connected: false, sidebarOpen: false, toasts: [],
+  online: new Set(), typing: {}, huddles: {}, emoji: {}, invites: [], joinRequests: [], pendingApprovals: {}, panel: null, modal: null, connected: false, sidebarOpen: false, toasts: [],
 }));
 
 export const set = useStore.setState;

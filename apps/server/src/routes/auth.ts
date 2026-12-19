@@ -6,7 +6,7 @@ import { getMe, userOrgs } from '../model.ts';
 import { parse, z, username } from '../validate.ts';
 import { bad, conflict, forbidden, unauthorized } from '../errors.ts';
 import { config } from '../config.ts';
-import { acceptInviteCode, inviteByCode } from './orgs.ts';
+import { acceptInviteCode, inviteByCode, myJoinRequests } from './orgs.ts';
 import { activeHuddlesFor, onlineUserIds } from '../realtime.ts';
 import { all } from '../db.ts';
 import { deriveAuthKey, fakeSalt, KDF_ITERS, newKdfSalt } from '../kdf.ts';
@@ -18,7 +18,7 @@ const kdfFields = { kdfSalt: z.string().max(64).optional(), kdfIters: z.number()
 export default async function (app: FastifyInstance) {
   app.get('/api/config', async () => {
     const users = one<{ n: number }>('SELECT COUNT(*) n FROM users WHERE is_bot = 0')!.n;
-    return { brand: BRAND, signup: config.signup, needsSetup: users === 0, iceServers: config.iceServers, browserAccess: config.browserAccess };
+    return { brand: BRAND, signup: config.signup, orgCreation: config.orgCreation, needsSetup: users === 0, iceServers: config.iceServers, browserAccess: config.browserAccess };
   });
 
   // Public: the download page is shown before anyone signs in.
@@ -52,7 +52,7 @@ export default async function (app: FastifyInstance) {
     });
     const token = createSession(id, req.headers['user-agent']);
     setSessionCookie(reply, token);
-    return { token, user: getMe(id), orgs: userOrgs(id) };
+    return { token, user: getMe(id), orgs: userOrgs(id), joinRequests: myJoinRequests(id) };
   });
 
   // Step 1 of signing in: which salt to stretch the password with.
@@ -102,6 +102,6 @@ export default async function (app: FastifyInstance) {
     const orgs = userOrgs(req.user.id);
     const online = new Set(onlineUserIds());
     const peers = all<{ user_id: number }>('SELECT DISTINCT b.user_id FROM org_members a JOIN org_members b ON a.org_id = b.org_id WHERE a.user_id = ?', req.user.id);
-    return { user: me, orgs, online: peers.map((p) => p.user_id).filter((id) => online.has(id)), huddles: activeHuddlesFor(req.user.id) };
+    return { user: me, orgs, joinRequests: myJoinRequests(req.user.id), online: peers.map((p) => p.user_id).filter((id) => online.has(id)), huddles: activeHuddlesFor(req.user.id) };
   });
 }

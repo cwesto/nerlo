@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { SmilePlus, MessageSquare, MoreHorizontal, Pencil, Trash2, Link2, Pin, PinOff, EyeOff, Copy, FileText, Download, ExternalLink, Bot, Bookmark, BookmarkCheck, Forward, Clock, Lock, ShieldAlert, Play, Pause, Timer, AlertCircle, RotateCw, X, Check } from 'lucide-react';
-import type { Attachment, BotCard, Embed, Message, Reaction, Poll, Forwarded, SystemEvent } from '@hearth/shared';
+import { hasPermission, type Attachment, type BotCard, type Embed, type Message, type Reaction, type Poll, type Forwarded, type SystemEvent } from '@hearth/shared';
 import { decryptedFileUrl, type ClientMessage } from '../lib/e2ee';
 import { editMessage, retrySend, discardFailed } from '../lib/actions';
 import { useSavedIds } from '../lib/queries';
@@ -242,8 +242,7 @@ const touchOnly = () => typeof matchMedia !== 'undefined' && matchMedia('(hover:
 
 function canModerate() {
   const s = get();
-  const role = s.orgs.find((o) => o.id === s.orgId)?.role;
-  return role === 'admin' || role === 'owner';
+  return hasPermission(s.orgs.find((o) => o.id === s.orgId), 'moderation');
 }
 
 function confirmDelete(m: Message) {

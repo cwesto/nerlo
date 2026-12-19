@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Hash, Lock, Search, Check, Copy, Trash2, X, BellOff, Bell, LogOut, Archive, UserPlus, Download } from 'lucide-react';
-import type { Channel, Group, Org, User } from '@hearth/shared';
+import { hasPermission, type Channel, type Group, type Org, type User } from '@hearth/shared';
 import { api } from '../../lib/api';
 import { get, set, useStore, useOrg, errorToast, toast, upsertChannel, removeChannel, displayName } from '../../lib/store';
 import { openDM, refreshOrgs } from '../../lib/actions';
@@ -35,12 +35,17 @@ export function JoinOrgModal({ onClose }: { onClose: () => void }) {
   const join = async () => {
     setBusy(true);
     const c = code.trim().replace(/^.*\/invite\//, '').replace(/[/?#].*$/, '');
-    try { const o = await api.post<Org>(`/api/invites/${c}/accept`); await refreshOrgs(); onClose(); go(`/o/${o.slug}`); }
+    try {
+      const r = await api.post<Org | { pending: true; org: { name: string } }>(`/api/invites/${c}/accept`);
+      await refreshOrgs(); onClose();
+      if ('pending' in r) { toast(`Request sent. An admin of ${r.org.name} needs to approve you; you’ll be let in as soon as they do.`, 'ok'); go('/welcome'); }
+      else go(`/o/${r.slug}`);
+    }
     catch (e) { errorToast(e); setBusy(false); }
   };
   return (
     <Modal title="Join an organization" onClose={onClose} width={460} footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" loading={busy} disabled={!code.trim()} onClick={join}>Join</Button></>}>
-      <Field label="Invite link or code" hint="Ask an admin of the organization for one."><Input autoFocus value={code} placeholder="https://…/invite/abc123" onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && join()} /></Field>
+      <Field label="Invite link or code" hint="Ask an admin of the organization for one. Some organizations approve each new member before they can join."><Input autoFocus value={code} placeholder="https://…/invite/abc123" onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && join()} /></Field>
     </Modal>
   );
 }
@@ -170,7 +175,7 @@ export function ChannelDetailsModal({ channelId, onClose }: { channelId: number;
   const [adding, setAdding] = useState<number[]>([]);
   const [tab, setTab] = useState<'about' | 'members'>('about');
   if (!c) return null;
-  const isAdmin = org.role !== 'member';
+  const isAdmin = hasPermission(org, 'channels');
   const save = async (b: Record<string, unknown>) => { try { upsertChannel(await api.patch(`/api/channels/${c.id}`, b)); toast('Saved', 'ok'); } catch (e) { errorToast(e); } };
   const leave = async () => {
     if (c.isPrivate && !confirm(`Leave #${c.name}? You’ll need someone to add you back.`)) return;
@@ -299,7 +304,9 @@ export function InviteLinks() {
     <section className="stack">
       <div>
         <h4 className="section-label">Invite links</h4>
-        <p className="muted small">Anyone with a link can join. New people create an account on this server first.</p>
+        <p className="muted small">{org.requireApproval
+          ? 'People who use a link create an account on this server, then wait until an admin approves them under Join requests.'
+          : 'Anyone with a link can join straight away. New people create an account on this server first. Turn on approval in Organization settings → General to review each person.'}</p>
       </div>
       <div className="row wrap">
         <select className="input auto" value={String(expires)} onChange={(e) => setExpires(e.target.value === 'null' ? null : Number(e.target.value))}>
@@ -328,10 +335,10 @@ export function InviteLinks() {
 
 export function InviteModal({ onClose }: { onClose: () => void }) {
   const org = useOrg()!;
-  const admin = org.role !== 'member';
+  const admin = hasPermission(org, 'members');
   return (
     <Modal title={`Invite people to ${org.name}`} onClose={onClose} width={600}>
-      {admin ? <div className="stack-lg"><InviteByUsername /><InviteLinks /></div> : <p className="muted">Only admins can invite people to {org.name}. Ask an admin or owner to send an invite.</p>}
+      {admin ? <div className="stack-lg"><InviteByUsername /><InviteLinks /></div> : <p className="muted">Only admins who manage members can invite people to {org.name}. Ask one of them to send an invite.</p>}
     </Modal>
   );
 }

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { slugify } from '@hearth/shared';
 import { all, one, run, now, tx } from '../db.ts';
-import { requireAuth, requireOrg, orgRole } from '../auth.ts';
+import { requireAuth, requireOrg, can } from '../auth.ts';
 import { serializeChannel, serializeGroup, type ChannelRow } from '../model.ts';
 import { parse, z, idParam, color } from '../validate.ts';
 import { conflict, forbidden, notFound } from '../errors.ts';
@@ -19,8 +19,7 @@ function getGroup(id: number, userId: number) {
 }
 
 function canManageGroup(g: any, userId: number) {
-  const role = orgRole(g.org_id, userId);
-  if (role === 'admin' || role === 'owner') return true;
+  if (can(g.org_id, userId, 'channels')) return true;
   return one<{ role: string }>('SELECT role FROM group_members WHERE group_id = ? AND user_id = ?', g.id, userId)?.role === 'lead';
 }
 

@@ -4,7 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { one, run, now } from './db.ts';
 import { config } from './config.ts';
 import { unauthorized, forbidden, notFound } from './errors.ts';
-import type { Role } from '@hearth/shared';
+import { ADMIN_PERMISSIONS, hasPermission, type AdminPermission, type Role } from '@hearth/shared';
 
 const scryptAsync = promisify(scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -86,6 +86,34 @@ export async function requireAuth(req: FastifyRequest) {
 
 export function orgRole(orgId: number, userId: number): Role | null {
   return one<{ role: Role }>('SELECT role FROM org_members WHERE org_id = ? AND user_id = ?', orgId, userId)?.role ?? null;
+}
+
+export function parsePermissions(raw: string | null | undefined): AdminPermission[] {
+  try {
+    const v = JSON.parse(raw || '[]');
+    return Array.isArray(v) ? ADMIN_PERMISSIONS.filter((p) => v.includes(p)) : [];
+  } catch { return []; }
+}
+
+export interface Membership { role: Role; permissions: AdminPermission[] }
+
+/** My role and permissions in an org (owners get every permission), or null if I'm not a member. */
+export function membership(orgId: number, userId: number): Membership | null {
+  const r = one<{ role: Role; permissions: string }>('SELECT role, permissions FROM org_members WHERE org_id = ? AND user_id = ?', orgId, userId);
+  if (!r) return null;
+  return { role: r.role, permissions: r.role === 'owner' ? [...ADMIN_PERMISSIONS] : r.role === 'admin' ? parsePermissions(r.permissions) : [] };
+}
+
+export function can(orgId: number, userId: number, p: AdminPermission): boolean {
+  return hasPermission(membership(orgId, userId), p);
+}
+
+/** Throws unless the user is in the org and holds the permission. */
+export function requirePermission(orgId: number, userId: number, p: AdminPermission): Membership {
+  const m = membership(orgId, userId);
+  if (!m) throw notFound('Organization not found');
+  if (!hasPermission(m, p)) throw forbidden('You don’t have permission to do that');
+  return m;
 }
 
 export function requireOrg(orgId: number, userId: number, min: Role = 'member'): Role {

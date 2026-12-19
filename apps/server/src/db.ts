@@ -325,6 +325,20 @@ const migrations: (string | (() => void))[] = [
    ALTER TABLE scheduled_messages ADD COLUMN file_ids TEXT;`,
   // 5: recovery keys were dropped; forget any stored copies.
   `UPDATE users SET e2ee_recovery = NULL;`,
+  // 6: admin permissions, and join requests that an admin approves.
+  `ALTER TABLE org_members ADD COLUMN permissions TEXT NOT NULL DEFAULT '[]';
+   -- Admins from before permissions keep everything they could do.
+   UPDATE org_members SET permissions = '["members","roles","channels","moderation","settings","integrations"]' WHERE role = 'admin';
+   ALTER TABLE orgs ADD COLUMN require_approval INTEGER NOT NULL DEFAULT 1;
+   CREATE TABLE join_requests (
+     id INTEGER PRIMARY KEY,
+     org_id INTEGER NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     invite_code TEXT,
+     created_at INTEGER NOT NULL,
+     UNIQUE (org_id, user_id)
+   );
+   CREATE INDEX join_requests_user ON join_requests(user_id);`,
 ];
 
 function migrate() {

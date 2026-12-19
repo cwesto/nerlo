@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { randomBytes } from 'node:crypto';
 import { all, one, run, now } from '../db.ts';
-import { requireAuth, requireOrg, encrypt } from '../auth.ts';
+import { requireAuth, requireOrg, requirePermission, can, encrypt } from '../auth.ts';
 import { assertCanRead, getChannelRow } from '../model.ts';
 import { parse, z, idParam } from '../validate.ts';
 import { bad, conflict, notFound } from '../errors.ts';
@@ -30,17 +30,18 @@ export default async function (app: FastifyInstance) {
 
     app.get('/api/orgs/:id/github', async (req) => {
       const { id } = parse(idParam, req.params);
-      const role = requireOrg(id, req.user.id);
+      requireOrg(id, req.user.id);
+      const admin = can(id, req.user.id, 'integrations');
       const conn = one('SELECT login, created_at FROM github_connections WHERE org_id = ?', id);
       const subs = all(`SELECT s.*, c.name channel_name FROM github_subscriptions s JOIN channels c ON c.id = s.channel_id WHERE s.org_id = ? ORDER BY s.repo`, id)
         .map((s) => ({ id: s.id, channelId: s.channel_id, channelName: s.channel_name, repo: s.repo, events: JSON.parse(s.events), createdAt: s.created_at,
-          webhookUrl: role !== 'member' && config.publicUrl ? `${config.publicUrl}/api/github/webhook/${s.id}` : null, webhookSecret: role !== 'member' ? s.webhook_secret : null }));
+          webhookUrl: admin && config.publicUrl ? `${config.publicUrl}/api/github/webhook/${s.id}` : null, webhookSecret: admin ? s.webhook_secret : null }));
       return { connected: !!conn, login: conn?.login ?? null, connectedAt: conn?.created_at ?? null, subscriptions: subs, botUserId: botUserId(), events: ALL_EVENTS, publicUrl: config.publicUrl || null, pollSeconds: config.githubPollSeconds };
     });
 
     app.put('/api/orgs/:id/github', async (req) => {
       const { id } = parse(idParam, req.params);
-      requireOrg(id, req.user.id, 'admin');
+      requirePermission(id, req.user.id, 'integrations');
       const b = parse(z.object({ token: z.string().trim().min(10).max(500) }), req.body);
       const gh = new GitHub(b.token);
       let login: string;
@@ -54,7 +55,7 @@ export default async function (app: FastifyInstance) {
 
     app.delete('/api/orgs/:id/github', async (req) => {
       const { id } = parse(idParam, req.params);
-      requireOrg(id, req.user.id, 'admin');
+      requirePermission(id, req.user.id, 'integrations');
       run('DELETE FROM github_connections WHERE org_id = ?', id);
       return { ok: true };
     });
@@ -62,7 +63,7 @@ export default async function (app: FastifyInstance) {
     // Repos the token can see, for the picker.
     app.get('/api/orgs/:id/github/repos', async (req) => {
       const { id } = parse(idParam, req.params);
-      requireOrg(id, req.user.id, 'admin');
+      requirePermission(id, req.user.id, 'integrations');
       const gh = githubFor(id);
       if (!gh) throw bad('Connect GitHub first');
       const repos: any[] = [];
@@ -76,7 +77,7 @@ export default async function (app: FastifyInstance) {
 
     app.post('/api/orgs/:id/github/subscriptions', async (req) => {
       const { id } = parse(idParam, req.params);
-      requireOrg(id, req.user.id, 'admin');
+      requirePermission(id, req.user.id, 'integrations');
       const b = parse(z.object({
         repo: z.string().trim().regex(/^[\w.-]+\/[\w.-]+$/, 'Use the owner/name form'),
         channelId: z.number().int(),
@@ -104,7 +105,7 @@ export default async function (app: FastifyInstance) {
 
     app.patch('/api/orgs/:id/github/subscriptions/:subId', async (req) => {
       const { id } = parse(idParam, req.params);
-      requireOrg(id, req.user.id, 'admin');
+      requirePermission(id, req.user.id, 'integrations');
       const b = parse(z.object({ events: z.array(z.enum(ALL_EVENTS as [GithubEvent, ...GithubEvent[]])).min(1) }), req.body);
       run('UPDATE github_subscriptions SET events = ? WHERE id = ? AND org_id = ?', JSON.stringify(b.events), Number((req.params as any).subId), id);
       return { ok: true };
@@ -112,7 +113,7 @@ export default async function (app: FastifyInstance) {
 
     app.delete('/api/orgs/:id/github/subscriptions/:subId', async (req) => {
       const { id } = parse(idParam, req.params);
-      requireOrg(id, req.user.id, 'admin');
+      requirePermission(id, req.user.id, 'integrations');
       run('DELETE FROM github_subscriptions WHERE id = ? AND org_id = ?', Number((req.params as any).subId), id);
       return { ok: true };
     });

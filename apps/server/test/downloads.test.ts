@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-dl-'));
+// These suites cover other features on an open server; test/hosting.test.ts covers the closed defaults.
+process.env.HEARTH_SIGNUP = 'open';
+process.env.HEARTH_ORG_CREATION = 'anyone';
+process.env.HEARTH_JOIN_APPROVAL = 'off';
 process.env.HEARTH_UNFURL = 'off';
 process.env.HEARTH_GITHUB_POLL_SECONDS = '0';
 process.env.NODE_ENV = 'test';
