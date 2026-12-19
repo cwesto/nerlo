@@ -1,0 +1,29 @@
+{
+  "name": "hearth",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm run dev -w @hearth/server",
+    "dev:web": "npm run dev -w @hearth/web",
+    "build": "npm run build -w @hearth/web",
+    "start": "npm run start -w @hearth/server",
+    "typecheck": "tsc -p apps/server && tsc -p apps/web",
+    "test": "npm test -w @hearth/server",
+    "desktop": "npm run dev -w @hearth/desktop",
+    "e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

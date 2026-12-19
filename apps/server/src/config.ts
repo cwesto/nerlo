@@ -1,0 +1,68 @@
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import type { IceServer } from '@hearth/shared';
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const ROOT = resolve(here, '../../..');
+
+function loadDotEnv() {
+  for (const p of [resolve(ROOT, '.env'), resolve(here, '../.env')]) {
+    if (!existsSync(p)) continue;
+    for (const line of readFileSync(p, 'utf8').split('\n')) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+}
+loadDotEnv();
+
+const env = process.env;
+const dataDir = resolve(ROOT, env.HEARTH_DATA_DIR ?? 'data');
+mkdirSync(resolve(dataDir, 'uploads'), { recursive: true });
+
+function secret(): string {
+  if (env.HEARTH_SECRET) return env.HEARTH_SECRET;
+  const p = resolve(dataDir, 'secret.key');
+  if (!existsSync(p)) writeFileSync(p, randomBytes(32).toString('hex'), { mode: 0o600 });
+  return readFileSync(p, 'utf8').trim();
+}
+
+function iceServers(): IceServer[] {
+  if (env.HEARTH_ICE_SERVERS) {
+    try { return JSON.parse(env.HEARTH_ICE_SERVERS); } catch { console.warn('HEARTH_ICE_SERVERS is not valid JSON; ignoring'); }
+  }
+  // Public STUN lets calls connect across NATs. On a LAN or Tailscale it isn't needed;
+  // set HEARTH_ICE_SERVERS='[]' to disable, or add your own TURN server.
+  return [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+}
+
+export const config = {
+  dev: env.NODE_ENV !== 'production',
+  port: Number(env.HEARTH_PORT ?? env.PORT ?? 4000),
+  host: env.HEARTH_HOST ?? '0.0.0.0',
+  // Header with the visitor's real IP when behind a proxy that sets one (Cloudflare: cf-connecting-ip).
+  clientIpHeader: (env.HEARTH_CLIENT_IP_HEADER ?? '').toLowerCase(),
+  publicUrl: (env.HEARTH_PUBLIC_URL ?? '').replace(/\/$/, ''),
+  dataDir,
+  uploadsDir: resolve(dataDir, 'uploads'),
+  dbPath: resolve(dataDir, 'hearth.db'),
+  webDist: resolve(ROOT, 'apps/web/dist'),
+  // open: anyone can create an account. invite: only with an invite code (the first account is always allowed).
+  signup: (env.HEARTH_SIGNUP ?? 'open') as 'open' | 'invite',
+  secret: secret(),
+  iceServers: iceServers(),
+  maxUploadMb: Number(env.HEARTH_MAX_UPLOAD_MB ?? 50),
+  githubPollSeconds: Number(env.HEARTH_GITHUB_POLL_SECONDS ?? 90),
+  unfurl: env.HEARTH_UNFURL !== 'off',
+  // iOS push (optional): an APNs auth key (.p8) from developer.apple.com → Keys.
+  apns: env.HEARTH_APNS_KEY_FILE && env.HEARTH_APNS_KEY_ID && env.HEARTH_APNS_TEAM_ID ? {
+    keyFile: resolve(ROOT, env.HEARTH_APNS_KEY_FILE),
+    keyId: env.HEARTH_APNS_KEY_ID,
+    teamId: env.HEARTH_APNS_TEAM_ID,
+    bundleId: env.HEARTH_APNS_BUNDLE_ID ?? 'net.hearth.app',
+    production: env.HEARTH_APNS_PRODUCTION === 'true',
+  } as { keyFile: string; keyId: string; teamId: string; bundleId: string; production: boolean } | null : null,
+  secureCookies: env.HEARTH_SECURE_COOKIES === 'true' || (env.HEARTH_PUBLIC_URL ?? '').startsWith('https://'),
+};

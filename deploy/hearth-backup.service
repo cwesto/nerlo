@@ -1,0 +1,11 @@
+[Unit]
+Description=Hearth nightly backup
+
+[Service]
+Type=oneshot
+User=hearth
+Group=hearth
+WorkingDirectory=/opt/hearth
+EnvironmentFile=/etc/hearth/hearth.env
+Environment=HEARTH_GITHUB_POLL_SECONDS=0
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning apps/server/src/cli.ts backup

@@ -1,0 +1,124 @@
+{
+  "name": "@hearth/desktop",
+  "productName": "Hearth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hearth desktop app",
+  "author": "Hearth",
+  "homepage": "https://hearth.invalid",
+  "main": "src/main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "icons": "node scripts/icons.mjs",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "net.hearth.app",
+    "productName": "Hearth",
+    "copyright": "Hearth",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/tray*.png",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "protocols": [
+      {
+        "name": "Hearth",
+        "schemes": [
+          "hearth"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.business",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Hearth uses the microphone for voice huddles.",
+        "NSCameraUsageDescription": "Hearth may use the camera for video calls."
+      }
+    },
+    "dmg": {
+      "title": "Hearth",
+      "writeUpdateInfo": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Network;Chat;InstantMessaging",
+      "icon": "build/icon.png",
+      "maintainer": "Hearth",
+      "synopsis": "Team chat for your own server",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Hearth",
+          "MimeType": "x-scheme-handler/hearth;"
+        }
+      },
+      "executableName": "hearth",
+      "artifactName": "Hearth-${version}-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "executableName": "Hearth"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Hearth"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "http://localhost:4000/downloads/${os}"
+      }
+    ]
+  }
+}

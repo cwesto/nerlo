@@ -1,0 +1,100 @@
+/* ---------- Design tokens ---------- */
+:root {
+  --font-ui: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-ui);
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-size: 15px;
+  --accent: #c2410c;
+  --r-sm: 8px; --r: 11px; --r-lg: 16px; --r-xl: 22px;
+  --r-bubble: 20px; --r-card: 24px;
+  --gap: 10px; --inbox-w: 344px; --panel-w: 420px; --header-h: 64px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 120ms; --t: 180ms;
+
+  /* Light / Daylight. The window is a warm canvas; panels float on it as rounded cards. */
+  --canvas: #ebe5da;
+  --bg: #fffcf7;
+  --bg-sidebar: #fffcf7;
+  --bg-rail: #ebe5da;
+  --bg-elev: #ffffff;
+  --bg-sunken: #f5f0e7;
+  --bg-input: #ffffff;
+  --bubble: #f2ece2;
+  --bg-hover: rgba(60, 45, 25, .05);
+  --bg-active: rgba(60, 45, 25, .085);
+  --bg-mention: color-mix(in oklab, #f2b33d 18%, transparent);
+  --text: #1f1c19;
+  --text-2: #57514b;
+  --text-3: #8b847c;
+  --text-sidebar: #4a4540;
+  --text-sidebar-strong: #1f1c19;
+  --line: rgba(60, 45, 25, .09);
+  --line-strong: rgba(60, 45, 25, .16);
+  --shadow-sm: 0 1px 2px rgba(50, 35, 15, .06);
+  --shadow: 0 1px 2px rgba(50, 35, 15, .05), 0 10px 28px -8px rgba(50, 35, 15, .18);
+  --shadow-lg: 0 2px 6px rgba(50, 35, 15, .06), 0 28px 64px -14px rgba(50, 35, 15, .32);
+  --shadow-card: 0 1px 1px rgba(50, 35, 15, .04), 0 6px 20px -10px rgba(50, 35, 15, .16);
+  --danger: #b42318; --ok: #1a7f37; --warn: #9a6700;
+  --online: #2f9e5a;
+  --scrim: rgba(20, 17, 14, .38);
+  --code-bg: #f3f1ec;
+  --on-accent: #ffffff;
+}
+:root[data-theme="paper"] {
+  --canvas: #e3d8c3; --bubble: #efe6d5;
+  --bg: #fbf7ee; --bg-sidebar: #fbf7ee; --bg-rail: #e3d8c3; --bg-elev: #fffdf8; --bg-sunken: #f2ecdf; --bg-input: #fffdf8;
+  --bg-hover: rgba(70, 55, 30, .05); --bg-active: rgba(70, 55, 30, .09);
+  --text: #2d261d; --text-2: #5e5446; --text-3: #8f8471; --text-sidebar: #4f4536; --text-sidebar-strong: #2d261d;
+  --line: rgba(70, 55, 30, .11); --line-strong: rgba(70, 55, 30, .2); --code-bg: #efe8d9;
+}
+:root[data-theme="dark"] {
+  --canvas: #0e0d0c; --bubble: #2b2825; --shadow-card: 0 1px 0 rgba(255,250,240,.03) inset, 0 8px 24px -10px rgba(0,0,0,.6);
+  --bg: #1b1917; --bg-sidebar: #1b1917; --bg-rail: #0e0d0c; --bg-elev: #252422; --bg-sunken: #141312; --bg-input: #222120;
+  --bg-hover: rgba(255, 250, 240, .045); --bg-active: rgba(255, 250, 240, .085); --bg-mention: color-mix(in oklab, #f2b33d 14%, transparent);
+  --text: #ece9e4; --text-2: #b5afa6; --text-3: #847e76; --text-sidebar: #b2aca3; --text-sidebar-strong: #f4f1ec;
+  --line: rgba(255, 250, 240, .075); --line-strong: rgba(255, 250, 240, .14);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -6px rgba(0,0,0,.5); --shadow-lg: 0 2px 6px rgba(0,0,0,.3), 0 28px 70px -12px rgba(0,0,0,.7);
+  --danger: #f97066; --ok: #4ac26b; --warn: #e3b341; --scrim: rgba(0,0,0,.55); --code-bg: #262523; --on-accent: #1a1008;
+}
+:root[data-theme="dim"] {
+  --canvas: #19191d; --bubble: #35353c; --shadow-card: 0 8px 24px -10px rgba(0,0,0,.5);
+  --bg: #26262b; --bg-sidebar: #26262b; --bg-rail: #19191d; --bg-elev: #303036; --bg-sunken: #1e1e22; --bg-input: #2c2c31;
+  --bg-hover: rgba(240, 240, 255, .045); --bg-active: rgba(240, 240, 255, .085); --bg-mention: color-mix(in oklab, #f2b33d 14%, transparent);
+  --text: #e7e7ea; --text-2: #b0b0b8; --text-3: #82828c; --text-sidebar: #acacb5; --text-sidebar-strong: #f4f4f6;
+  --line: rgba(240, 240, 255, .08); --line-strong: rgba(240, 240, 255, .15);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -6px rgba(0,0,0,.5); --shadow-lg: 0 2px 6px rgba(0,0,0,.3), 0 28px 70px -12px rgba(0,0,0,.65);
+  --danger: #f97066; --ok: #4ac26b; --warn: #e3b341; --scrim: rgba(0,0,0,.5); --code-bg: #303036; --on-accent: #16161a;
+}
+:root[data-theme="midnight"] {
+  --canvas: #05070a; --bubble: #1a222d; --shadow-card: 0 8px 24px -10px rgba(0,0,0,.7);
+  --bg: #0f141b; --bg-sidebar: #0f141b; --bg-rail: #05070a; --bg-elev: #151b23; --bg-sunken: #090c10; --bg-input: #121820;
+  --bg-hover: rgba(200, 220, 255, .045); --bg-active: rgba(200, 220, 255, .085); --bg-mention: color-mix(in oklab, #f2b33d 13%, transparent);
+  --text: #d8dee7; --text-2: #9eaab8; --text-3: #6b7786; --text-sidebar: #9aa6b4; --text-sidebar-strong: #eef2f7;
+  --line: rgba(200, 220, 255, .08); --line-strong: rgba(200, 220, 255, .15);
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -6px rgba(0,0,0,.6); --shadow-lg: 0 2px 6px rgba(0,0,0,.4), 0 28px 70px -12px rgba(0,0,0,.8);
+  --danger: #ff7b72; --ok: #56d364; --warn: #e3b341; --scrim: rgba(0,0,0,.6); --code-bg: #151b23; --on-accent: #06080b;
+}
+:root[data-theme="contrast"] {
+  --canvas: #000; --bubble: #1c1c1c; --shadow-card: 0 0 0 1px #fff;
+  --bg: #000; --bg-sidebar: #000; --bg-rail: #000; --bg-elev: #0a0a0a; --bg-sunken: #000; --bg-input: #000;
+  --bg-hover: rgba(255,255,255,.1); --bg-active: rgba(255,255,255,.18); --bg-mention: rgba(255, 214, 10, .22);
+  --text: #fff; --text-2: #e6e6e6; --text-3: #bdbdbd; --text-sidebar: #f0f0f0; --text-sidebar-strong: #fff;
+  --line: rgba(255,255,255,.35); --line-strong: rgba(255,255,255,.6);
+  --shadow: 0 0 0 1px #fff; --shadow-lg: 0 0 0 1px #fff; --danger: #ff6b6b; --ok: #5cff8a; --warn: #ffd60a; --scrim: rgba(0,0,0,.7); --code-bg: #111; --on-accent: #000;
+}
+
+/* Inbox styles (the "sidebar" preference) */
+:root[data-sidebar="tinted"] { --bg-sidebar: color-mix(in oklab, var(--accent) 8%, var(--bg)); }
+:root[data-sidebar="dark"]:not([data-theme="dark"]):not([data-theme="dim"]):not([data-theme="midnight"]):not([data-theme="contrast"]) .inbox {
+  --bg-sidebar: #1f1c19; --bg: #1f1c19; --bubble: #2d2925; --text: #f2ede6; --text-2: #bdb5aa; --text-3: #8d857a;
+  --bg-hover: rgba(255,250,240,.06); --bg-active: rgba(255,250,240,.1); --line: rgba(255,250,240,.08); --line-strong: rgba(255,250,240,.14);
+}
+
+:root[data-radius="sharp"] { --r-sm: 3px; --r: 4px; --r-lg: 6px; --r-xl: 8px; --r-bubble: 6px; --r-card: 8px; }
+:root[data-radius="round"] { --r-sm: 10px; --r: 14px; --r-lg: 20px; --r-xl: 28px; --r-bubble: 24px; --r-card: 30px; }
+
+:root {
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+  --accent-softer: color-mix(in oklab, var(--accent) 7%, transparent);
+  --accent-line: color-mix(in oklab, var(--accent) 35%, transparent);
+}

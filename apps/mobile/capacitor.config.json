@@ -1,0 +1,18 @@
+{
+  "appId": "net.hearth.app",
+  "appName": "Hearth",
+  "webDir": "www",
+  "server": {
+    "allowNavigation": ["*"],
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "appendUserAgent": "HearthMobile/0.1.0",
+    "backgroundColor": "#161514"
+  },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
