@@ -2,7 +2,8 @@
 
 Team chat you host yourself: organizations, channels, direct messages, threads, interest groups,
 custom emoji, voice huddles and a GitHub bot. It runs as one small Node server with a SQLite database,
-and comes as a web app plus desktop apps for macOS, Linux and Windows and an iOS app.
+and comes as desktop apps for macOS, Linux and Windows and an iOS app. In a browser, your server shows a download page
+(set `HEARTH_BROWSER_ACCESS=open` to allow the full app in browsers too).
 
 > “Hearth” is a placeholder name. To rename the app, see [Renaming](#renaming).
 
@@ -33,7 +34,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The first account you create becomes the server admin. The API runs on port 4000 and Vite proxies to it. Data goes to `./data`.
+Run `npm run desktop` and connect the app to http://localhost:5173. The first account you create becomes the server admin. The API runs on port 4000 and Vite proxies to it. Data goes to `./data`.
+In a browser, http://localhost:5173 shows the download page. To develop in the browser instead, put `HEARTH_BROWSER_ACCESS=open` in `.env`.
 
 ```sh
 npm test          # server tests
@@ -56,7 +58,7 @@ This installs Node if needed, sets up a `hearth` system user, builds the app, an
 
 | Platform | Where | Guide |
 |---|---|---|
-| Web | Any modern browser at your server's address | — |
+| Download page | Any browser at your server's address: installers for every platform | [docs/desktop.md](docs/desktop.md#download-page) |
 | macOS | `apps/desktop` (Electron) → `.dmg` for Apple Silicon and Intel | [docs/desktop.md](docs/desktop.md) |
 | Linux | `apps/desktop` → AppImage, `.deb`, `.rpm` (x64 and arm64) | [docs/desktop.md](docs/desktop.md) |
 | Windows | `apps/desktop` → NSIS installer (x64 and arm64) | [docs/desktop.md](docs/desktop.md) |

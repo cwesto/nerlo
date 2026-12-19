@@ -11,6 +11,7 @@ export default defineConfig({
     proxy: {
       '/api': api,
       '/files': api,
+      '/downloads': api,
       '/socket.io': { target: api, ws: true },
     },
   },

@@ -774,3 +774,39 @@ a.card-title svg { color: var(--text-3); }
 .status-clear { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; }
 .select-sm { width: auto; padding: 5px 8px; font-size: 0.86rem; }
 .me-status svg { vertical-align: -1px; }
+
+/* ================= Download page ================= */
+.dl-site { min-height: 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 56px 20px 32px; background: radial-gradient(1100px 520px at 50% -12%, var(--accent-softer), transparent 70%), var(--canvas); }
+.dl-card { width: 100%; max-width: 760px; background: var(--bg); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 32px 36px 36px; }
+.dl-foot { margin-top: 18px; font-size: 0.88rem; color: var(--text-3); }
+.dl-loading { display: grid; place-items: center; padding: 48px; }
+.dl { display: flex; flex-direction: column; gap: 22px; }
+.dl-hero h1 { font-size: 2.1rem; line-height: 1.1; }
+.dl-hero p { margin-top: 8px; color: var(--text-2); font-size: 1.02rem; max-width: 52ch; }
+.dl-primary { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.dl-main { height: 50px; padding: 0 24px; font-size: 1rem; text-decoration: none !important; }
+.dl-steps { margin: 0; padding: 16px 18px 16px 40px; border-radius: 20px; background: var(--bubble); display: flex; flex-direction: column; gap: 10px; color: var(--text-2); }
+.dl-steps strong { color: var(--text); }
+.dl-steps li::marker { color: var(--accent); font-weight: 750; }
+.dl-server { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 4px 2px 10px; border-radius: 99px; background: var(--bg); vertical-align: middle; }
+.dl-server code { font-size: 0.86rem; color: var(--text); }
+.dl-server button { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); }
+.dl-server button:hover { background: var(--bg-hover); color: var(--text); }
+.dl-code { padding: 1px 6px; border-radius: 6px; background: var(--bg); color: var(--text); font-size: 0.86rem; }
+.dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dl-platform { padding: 16px 18px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); }
+.dl-platform.current { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 55%, transparent); }
+.dl-platform h3 { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 10px; }
+.dl-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bubble); color: var(--accent); }
+.dl-platform ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dl-platform li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dl-platform li a { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 0.92rem; padding: 4px 0; }
+.dl-empty, .dl-share { text-align: center; }
+.dl-empty code { font-size: 0.86em; padding: 1px 5px; border-radius: 5px; background: var(--code-bg); }
+@media (max-width: 760px) {
+  .dl-site { padding: calc(20px + env(safe-area-inset-top)) 12px 24px; }
+  .dl-card { padding: 22px 18px 26px; }
+  .dl-hero h1 { font-size: 1.7rem; }
+  .dl-grid { grid-template-columns: 1fr; }
+  .dl-main { width: 100%; }
+}

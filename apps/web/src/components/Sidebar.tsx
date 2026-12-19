@@ -1,7 +1,7 @@
 // The inbox: one list of every conversation (channels, groups' channels and DMs together), newest first.
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ChevronDown, Hash, Lock, Search, SquarePen, AtSign, Bookmark, Users, Settings, Bell, BellOff, Check, LogOut, Keyboard, Shield, Server, UserPlus, Building2, LogIn, Headphones, Compass, Moon, Mail } from 'lucide-react';
+import { ChevronDown, Hash, Lock, Search, SquarePen, AtSign, Bookmark, Users, Settings, Bell, BellOff, Check, LogOut, Keyboard, Shield, Server, UserPlus, Building2, LogIn, Headphones, Compass, Moon, Mail, Download } from 'lucide-react';
 import { BRAND, type Channel, type Message } from '@hearth/shared';
 import { set, useStore, useOrg, displayName } from '../lib/store';
 import { useGroups, useSaved } from '../lib/queries';
@@ -138,6 +138,7 @@ export function Sidebar() {
         { label: 'Notifications', onClick: () => set({ modal: { kind: 'settings', tab: 'notifications' } }) },
         { label: 'Security', onClick: () => set({ modal: { kind: 'settings', tab: 'security' } }) },
         { label: 'Keyboard shortcuts', icon: <Keyboard size={15} />, onClick: () => set({ modal: { kind: 'shortcuts' } }) },
+        { label: 'Get the apps', icon: <Download size={15} />, onClick: () => navigate(`/o/${org.slug}/downloads`) },
         ...(me.isAdmin ? [{ label: `${BRAND.name} server admin`, icon: <Shield size={15} />, onClick: () => set({ modal: { kind: 'admin' } }) }] : []),
         { divider: true },
         ...((window as any).hearthNative?.changeServer ? [{ label: 'Change server…', icon: <Server size={15} />, onClick: () => (window as any).hearthNative.changeServer() }]

@@ -11,6 +11,7 @@ import { Welcome } from './Welcome';
 import { GroupsView, GroupView } from './Groups';
 import { ActivityView } from './Activity';
 import { SavedView } from './Saved';
+import { DownloadsView } from './Download';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { QuickSwitcher } from '../components/QuickSwitcher';
 import { Spinner } from '../components/ui';
@@ -67,6 +68,7 @@ export function Shell() {
         <Route path="/o/:slug/g/:id">{(p) => <GroupView key={p.id} groupId={Number(p.id)} />}</Route>
         <Route path="/o/:slug/activity">{() => <ActivityView />}</Route>
         <Route path="/o/:slug/saved">{() => <SavedView />}</Route>
+        <Route path="/o/:slug/downloads">{() => <DownloadsView />}</Route>
         <Route path="/o/:slug">{() => <OrgHome orgId={org.id} slug={org.slug} />}</Route>
         <Route>{() => <Redirect to={`/o/${org.slug}`} />}</Route>
       </Switch>

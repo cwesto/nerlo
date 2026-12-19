@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { setPassword } from './kdf.ts';
 import { disableTwoFactor } from './twofactor.ts';
 import { randomBytes } from 'node:crypto';
+import { publishDownloads } from './downloads.ts';
 
 const flags = new Set(process.argv.slice(2).filter((a) => a.startsWith('--')));
 const [cmd, arg, arg2] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -55,6 +56,14 @@ switch (cmd) {
     console.log(`Backed up to ${dest}${flags.has('--no-key') ? ' without the secret key' : ''}${old.length ? ` (removed ${old.length} old)` : ''}`);
     break;
   }
+  case 'publish-downloads': {
+    // Copy desktop installers and update feeds from an electron-builder release folder.
+    const src = resolve(arg ?? join(import.meta.dirname, '../../desktop/release'));
+    if (!existsSync(src)) { console.error(`No release folder at ${src}. Build the apps first (see docs/desktop.md).`); process.exit(1); }
+    const copied = publishDownloads(src);
+    console.log(copied.length ? `Published ${copied.length} files to ${config.downloadsDir}:\n  ${copied.join('\n  ')}` : `No installers found in ${src}`);
+    break;
+  }
   case 'show-secret': {
     console.log(config.secret);
     break;
@@ -67,5 +76,6 @@ switch (cmd) {
   make-admin <user>                  grant server admin
   remove-admin <user>                revoke server admin
   backup [dir] [keep] [--no-key]     snapshot the database, uploads and secret key (default: data/backups, keep 14)
-  show-secret                        print the secret key (store it somewhere safe, apart from off-site backups)`);
+  show-secret                        print the secret key (store it somewhere safe, apart from off-site backups)
+  publish-downloads [release-dir]    offer the desktop installers on the download page (default: apps/desktop/release)`);
 }

@@ -68,26 +68,31 @@ running `npm run dist:win`. Azure Trusted Signing works too. See electron-builde
 - **Any distro:** `chmod +x Hearth-<v>-x86_64.AppImage && ./Hearth-<v>-x86_64.AppImage`
 - **Windows:** run `Hearth Setup <v>.exe`.
 
+## Download page
+
+Browsers that visit your server get a download page instead of the chat (unless `HEARTH_BROWSER_ACCESS=open`). It
+suggests the right installer for the visitor's computer, lists every other platform, and shows the server address to
+enter in the app. Invite links opened in a browser show the same page with an **Open invite** button
+(`hearth://invite/<code>`). Signed-in people find the same page in the app under their avatar menu → **Get the apps**.
+To list the iPhone app, set `HEARTH_IOS_URL` to its TestFlight or App Store link.
+
 ## Automatic updates
 
 The packaged app checks `<your server>/downloads/<platform>/` every 6 hours. When it finds a newer version, it downloads it
 and offers to restart. To publish an update:
 
 1. Bump `version` in `apps/desktop/package.json` and build.
-2. Copy the files to the server's data folder:
-
-   ```
-   /var/lib/hearth/downloads/darwin/   latest-mac.yml  Hearth-<v>-arm64-mac.zip  Hearth-<v>-mac.zip  (+ .blockmap, .dmg)
-   /var/lib/hearth/downloads/linux/    latest-linux.yml  latest-linux-arm64.yml  Hearth-<v>-*.AppImage
-   /var/lib/hearth/downloads/win32/    latest.yml  Hearth Setup <v>.exe  (+ .blockmap)
-   ```
+2. Publish them on the server. Copy the `release` folder over, then run:
 
    ```sh
-   rsync -av apps/desktop/release/{latest-mac.yml,*.zip,*.blockmap,*.dmg} server:/var/lib/hearth/downloads/darwin/
+   rsync -av apps/desktop/release/ server:/tmp/hearth-release/
+   ssh server sudo hearth-admin publish-downloads /tmp/hearth-release
    ```
 
-3. Restart the server (`sudo systemctl restart hearth`) the first time you create the `downloads` folder, so that it starts serving it.
-   You can also link people to these files directly as your download page.
+   This copies the installers and update feeds into the server's `downloads` folder
+   (`darwin/`, `linux/`, `win32/`). The download page lists the newest version of each right away, and installed apps
+   pick up the update feed. On a dev machine, `npm run admin -w @hearth/server -- publish-downloads` publishes
+   `apps/desktop/release` straight to the local data folder.
 
 macOS only installs updates when the app is signed. On Linux, only the AppImage updates itself; `.deb` and `.rpm`
 installs update by installing the new package.

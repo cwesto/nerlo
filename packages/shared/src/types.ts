@@ -332,3 +332,15 @@ export interface IceServer {
 export type RTCSignal =
   | { type: 'offer' | 'answer'; sdp: string }
   | { type: 'candidate'; candidate: unknown };
+
+/** A desktop installer the server offers on its download page. */
+export interface Download {
+  platform: 'mac' | 'windows' | 'linux';
+  kind: 'dmg' | 'exe' | 'appimage' | 'deb' | 'rpm';
+  arch: 'arm64' | 'x64' | 'universal';
+  name: string;
+  version: string;
+  size: number;
+  url: string;
+  updatedAt: number;
+}

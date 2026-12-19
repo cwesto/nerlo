@@ -21,6 +21,7 @@ loadDotEnv();
 const env = process.env;
 const dataDir = resolve(ROOT, env.HEARTH_DATA_DIR ?? 'data');
 mkdirSync(resolve(dataDir, 'uploads'), { recursive: true });
+mkdirSync(resolve(dataDir, 'downloads'), { recursive: true });
 
 function secret(): string {
   if (env.HEARTH_SECRET) return env.HEARTH_SECRET;
@@ -48,6 +49,11 @@ export const config = {
   dataDir,
   uploadsDir: resolve(dataDir, 'uploads'),
   dbPath: resolve(dataDir, 'hearth.db'),
+  downloadsDir: resolve(dataDir, 'downloads'),
+  // apps: browsers see only the download page and people chat in the desktop and iOS apps. open: the browser works too.
+  browserAccess: (env.HEARTH_BROWSER_ACCESS === 'open' ? 'open' : 'apps') as 'apps' | 'open',
+  // Optional link to the iOS app (TestFlight or App Store), shown on the download page.
+  iosAppUrl: env.HEARTH_IOS_URL ?? '',
   webDist: resolve(ROOT, 'apps/web/dist'),
   // open: anyone can create an account. invite: only with an invite code (the first account is always allowed).
   signup: (env.HEARTH_SIGNUP ?? 'open') as 'open' | 'invite',

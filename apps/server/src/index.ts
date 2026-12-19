@@ -54,8 +54,7 @@ export async function buildApp() {
   for (const r of [auth, me, orgs, channels, messages, groups, uploads, search, admin, github, huddles, e2ee, extras]) await app.register(r);
 
   // Desktop app builds and their update feeds (see docs/desktop.md): data/downloads/<platform>/...
-  const downloads = join(config.dataDir, 'downloads');
-  if (existsSync(downloads)) await app.register(staticFiles, { root: downloads, prefix: '/downloads/', decorateReply: false, index: false, maxAge: '5m' });
+  await app.register(staticFiles, { root: config.downloadsDir, prefix: '/downloads/', decorateReply: false, index: false, maxAge: '5m' });
 
   // Serve the built web client in production (or whenever it has been built).
   if (existsSync(join(config.webDist, 'index.html'))) {

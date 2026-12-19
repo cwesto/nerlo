@@ -17,8 +17,14 @@ The installer:
 4. Copies the app to `/opt/hearth`, installs dependencies and builds the web client.
 5. Installs and starts the `hearth` systemd service and the nightly backup timer, plus the `hearth-admin` command.
 
-Then open `http://<server-ip>:4000` and create your account. The first account becomes the server admin.
-Create your organization and invite people from **Invite people** in the sidebar.
+Then publish the desktop installers (see [desktop.md](desktop.md)) and open `http://<server-ip>:4000` in a browser.
+It shows the download page: install the app, connect it to `http://<server-ip>:4000` and create your account there.
+The first account becomes the server admin. Create your organization and invite people from the organization menu
+(top left) → **Invite people**.
+
+Hearth is apps-only by default: browsers get the download page, not the chat. To allow the full app in a browser too,
+set `HEARTH_BROWSER_ACCESS=open` in `/etc/hearth/hearth.env` and restart. This is a choice about where people use
+Hearth, not a security barrier: anyone with an account could still reach the API from other software.
 
 To lock down sign-ups once your team is on board, set `HEARTH_SIGNUP=invite` in `/etc/hearth/hearth.env`, then
 `sudo systemctl restart hearth`. After that, new accounts need an invite link from an org admin.

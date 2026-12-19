@@ -10,19 +10,32 @@ import { Shell } from './views/Shell';
 import { Spinner } from './components/ui';
 import { initMobile } from './lib/mobile';
 import { Toasts } from './components/Toasts';
+import { DownloadPage } from './views/Download';
+import { inApp } from './lib/platform';
+import { useServerConfig } from './lib/queries';
 
 export function App() {
   const me = useStore((s) => s.me);
   const [state, setState] = useState<'loading' | 'in' | 'out'>('loading');
   const [loc, navigate] = useLocation();
 
+  const cfg = useServerConfig();
+  const blocked = cfg.data?.browserAccess === 'apps' && !inApp();
+  const ready = !cfg.isLoading;
+
   useEffect(() => {
+    // Wait for the server's settings: on an apps-only server a browser shows the download page and never signs in or connects.
+    if (!ready || blocked) return;
     setUnauthorizedHandler(() => { useStore.setState({ me: null }); setState('out'); });
     bootstrap().then(() => { connectSocket(); setState('in'); initMobile(); }).catch(() => setState('out'));
-  }, []);
+  }, [ready, blocked]);
 
-  useEffect(() => { if (me && state === 'out') { connectSocket(); setState('in'); initMobile(); } }, [me, state]);
+  useEffect(() => { if (me && state === 'out' && !blocked) { connectSocket(); setState('in'); initMobile(); } }, [me, state]);
 
+  // Apps-only servers: a plain browser gets the download page (invite links included) instead of the chat.
+  if (blocked) {
+    return <><DownloadPage invite={loc.match(/^\/invite\/([\w-]+)/)?.[1]} /><Toasts /></>;
+  }
   if (state === 'loading') return <div className="boot"><Spinner size={22} /></div>;
 
   const publicRoute = loc.startsWith('/login') || loc.startsWith('/signup') || loc.startsWith('/invite/');

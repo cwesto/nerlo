@@ -11,14 +11,18 @@ import { activeHuddlesFor, onlineUserIds } from '../realtime.ts';
 import { all } from '../db.ts';
 import { deriveAuthKey, fakeSalt, KDF_ITERS, newKdfSalt } from '../kdf.ts';
 import { checkSecondFactor } from '../twofactor.ts';
+import { listDownloads } from '../downloads.ts';
 
 const kdfFields = { kdfSalt: z.string().max(64).optional(), kdfIters: z.number().int().min(100_000).max(10_000_000).optional(), serverKdf: z.boolean().optional() };
 
 export default async function (app: FastifyInstance) {
   app.get('/api/config', async () => {
     const users = one<{ n: number }>('SELECT COUNT(*) n FROM users WHERE is_bot = 0')!.n;
-    return { brand: BRAND, signup: config.signup, needsSetup: users === 0, iceServers: config.iceServers };
+    return { brand: BRAND, signup: config.signup, needsSetup: users === 0, iceServers: config.iceServers, browserAccess: config.browserAccess };
   });
+
+  // Public: the download page is shown before anyone signs in.
+  app.get('/api/downloads', async () => ({ files: listDownloads(), iosUrl: config.iosAppUrl || null }));
 
   app.post('/api/auth/signup', { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } } }, async (req, reply) => {
     const b = parse(z.object({
