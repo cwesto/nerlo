@@ -61,14 +61,20 @@ export function DownloadsView() {
 
 function DownloadBody({ standalone, invite }: { standalone?: boolean; invite?: string }) {
   const { data, isLoading } = useDownloads();
-  const appsOnly = useServerConfig().data?.browserAccess === 'apps';
+  const cfg = useServerConfig().data;
+  const appsOnly = cfg?.browserAccess === 'apps';
   const isAdmin = useStore((s) => !!s.me?.isAdmin);
+  const signedIn = useStore((s) => !!s.me);
   const os = useMemo(detectOS, []);
   const [arch, setArch] = useState<'arm64' | 'x64'>(os === 'mac' ? 'arm64' : 'x64');
   useEffect(() => { detectArch(os).then(setArch); }, [os]);
   const files = data?.files ?? [];
   const best = pick(files, os, arch);
-  const server = location.origin;
+  // The server's configured address (HEARTH_PUBLIC_URL), so a page opened by IP doesn't hand out the IP.
+  const server = cfg?.publicUrl || location.origin;
+  // Every organization runs its own server. Only point people at this one when they're joining it (an invite link)
+  // or already belong to it; a stranger who lands here is told to ask their own organization for its address.
+  const showServer = !standalone || signedIn || !!invite;
   const groups: { os: OS; icon: React.ReactNode; files: Download[] }[] = [
     { os: 'mac', icon: <Laptop size={20} />, files: files.filter((f) => f.platform === 'mac').sort((a) => (a.arch === 'arm64' ? -1 : 1)) },
     { os: 'windows', icon: <Monitor size={20} />, files: files.filter((f) => f.platform === 'windows') },
@@ -84,7 +90,7 @@ function DownloadBody({ standalone, invite }: { standalone?: boolean; invite?: s
           <h1>{invite ? 'You’re invited' : best ? `Get ${BRAND.name} for ${OS_NAME[os]}` : `${BRAND.name} runs as an app`}</h1>
           <p>{invite
             ? `Install the ${BRAND.name} app, connect it to this server, then open your invite in it.`
-            : `Conversations happen in the ${BRAND.name} app. Install it, then connect it to this server.`}</p>
+            : `Conversations happen in the ${BRAND.name} app. Install it, then connect it to your organization’s ${BRAND.name} server.`}</p>
         </div>
       )}
 
@@ -102,10 +108,17 @@ function DownloadBody({ standalone, invite }: { standalone?: boolean; invite?: s
 
       <ol className="dl-steps">
         <li><strong>Install</strong> the app for your device below.</li>
-        <li>
-          <strong>Open it</strong> and enter this server address:
-          <span className="dl-server"><code>{server}</code><button onClick={() => copy(server, 'Address')} title="Copy address"><Copy size={14} /></button></span>
-        </li>
+        {showServer ? (
+          <li>
+            <strong>Open it</strong> and enter this server address:
+            <span className="dl-server"><code>{server}</code><button onClick={() => copy(server, 'Address')} title="Copy address"><Copy size={14} /></button></span>
+          </li>
+        ) : (
+          <li>
+            <strong>Open it</strong> and enter your organization’s server address. Each organization runs its own {BRAND.name} server,
+            so ask your organization’s admin for the address and an invite.
+          </li>
+        )}
         <li>{invite ? <><strong>Open your invite</strong> in the app: <a href={`hearth://invite/${invite}`}>open invite</a>, or paste the code <code className="dl-code">{invite}</code> under “Join with an invite”.</> : <><strong>Sign in</strong>, or create an account if you don’t have one.</>}</li>
       </ol>
 

@@ -18,7 +18,7 @@ const kdfFields = { kdfSalt: z.string().max(64).optional(), kdfIters: z.number()
 export default async function (app: FastifyInstance) {
   app.get('/api/config', async () => {
     const users = one<{ n: number }>('SELECT COUNT(*) n FROM users WHERE is_bot = 0')!.n;
-    return { brand: BRAND, signup: config.signup, orgCreation: config.orgCreation, needsSetup: users === 0, iceServers: config.iceServers, browserAccess: config.browserAccess };
+    return { brand: BRAND, signup: config.signup, orgCreation: config.orgCreation, publicUrl: config.publicUrl || null, needsSetup: users === 0, iceServers: config.iceServers, browserAccess: config.browserAccess };
   });
 
   // Public: the download page is shown before anyone signs in.

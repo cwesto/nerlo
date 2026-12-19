@@ -16,5 +16,5 @@ export function useSavedIds(): Set<ID> {
   return useMemo(() => (data ? new Set(data.map((i) => i.message.id)) : EMPTY), [data]);
 }
 
-export type ServerConfig = { brand: { name: string }; signup: 'open' | 'invite'; orgCreation: 'admins' | 'anyone'; needsSetup: boolean; browserAccess: 'apps' | 'open' };
+export type ServerConfig = { brand: { name: string }; signup: 'open' | 'invite'; orgCreation: 'admins' | 'anyone'; publicUrl: string | null; needsSetup: boolean; browserAccess: 'apps' | 'open' };
 export const useServerConfig = () => useQuery({ queryKey: ['config'], queryFn: () => api.get<ServerConfig>('/api/config'), staleTime: 5 * 60_000, retry: 1 });
