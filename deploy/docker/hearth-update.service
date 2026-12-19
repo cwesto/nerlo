@@ -1,0 +1,10 @@
+[Unit]
+Description=Update Hearth from git
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=cwesto
+Environment=REPO=/srv/hearth
+ExecStart=/srv/hearth/deploy/docker/update.sh

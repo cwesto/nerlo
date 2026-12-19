@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+data
+release
+apps/desktop
+apps/mobile
+e2e
+test-results
+playwright-report
+.git
+.claude
+.env
+.env.*
+!.env.example
+deploy/docker/hearth.env
+*.log

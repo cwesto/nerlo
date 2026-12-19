@@ -1,0 +1,25 @@
+# Hearth on the home server, next to InterOrbital. Reached only through the shared Cloudflare Tunnel (no ports published).
+# Needs the "web" network that /srv/cloudflared creates (see InterOrbital's deploy/cloudflared), so start that first.
+# Settings: copy ../../.env.example to hearth.env next to this file (see README.md).
+name: hearth
+services:
+  hearth:
+    build: ../..
+    image: hearth:latest
+    restart: unless-stopped
+    env_file: hearth.env
+    environment:
+      # fixed by the image layout; these win over hearth.env
+      HEARTH_DATA_DIR: /data
+      HEARTH_PORT: "4000"
+      HEARTH_HOST: 0.0.0.0
+    volumes:
+      - data:/data
+    networks: [web]
+
+volumes:
+  data:
+
+networks:
+  web:
+    external: true

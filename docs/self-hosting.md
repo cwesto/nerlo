@@ -1,5 +1,8 @@
 # Self-hosting on Ubuntu Server
 
+> Already running other sites in Docker behind a Cloudflare Tunnel? Use [deploy/docker/README.md](../deploy/docker/README.md)
+> instead of the installer below.
+
 ## Install
 
 On the server (Ubuntu 22.04 or newer, x64 or arm64):
