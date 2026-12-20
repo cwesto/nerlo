@@ -71,10 +71,24 @@ export async function reloadEmoji(orgId: ID) {
 
 interface Page { messages: Message[]; hasMoreBefore: boolean; hasMoreAfter: boolean }
 
-export async function loadLatest(channelId: ID) {
+// Bumped by the socket on every connect. A history load that a connect overlaps may have missed a message
+// sent in between (too late for the response, too early for the socket), so it loads once more.
+export const connection = { epoch: 0 };
+
+export async function loadLatest(channelId: ID): Promise<void> {
+  const epoch = connection.epoch;
   const r = await api.get<Page>(`/api/channels/${channelId}/messages?limit=50`);
   upsertMessages(r.messages);
-  set((s) => ({ lists: { ...s.lists, [channelId]: { ids: r.messages.map((m) => m.id), hasMoreBefore: r.hasMoreBefore, hasMoreAfter: false, loaded: true } } }));
+  set((s) => {
+    // Keep what arrived while the request was in flight: live messages newer than this page, and our own
+    // unsent ones (negative ids). Replacing the list outright would hide them until the next reload.
+    const ids = r.messages.map((m) => m.id);
+    const newest = ids.length ? Math.max(...ids) : 0;
+    const live = Object.values(s.messages).filter((m) => m.channelId === channelId && !m.parentId && m.id > newest).map((m) => m.id);
+    const unsent = (s.lists[channelId]?.ids ?? []).filter((id) => id < 0);
+    return { lists: { ...s.lists, [channelId]: { ids: [...mergeIds(ids, live), ...unsent], hasMoreBefore: r.hasMoreBefore, hasMoreAfter: false, loaded: true } } };
+  });
+  if (connection.epoch !== epoch) return loadLatest(channelId);
 }
 
 export async function loadAround(channelId: ID, messageId: ID) {

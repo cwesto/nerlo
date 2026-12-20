@@ -1,7 +1,7 @@
 import { io, type Socket } from 'socket.io-client';
 import type { ClientEvents, ServerEvents, Message } from '@nerlo/shared';
 import { get, set, upsertChannel, removeChannel, upsertMessages, upsertUsers, addMessage, deleteMessage, toast, displayName } from './store';
-import { invalidateOrg, loadLatest, refreshOrgs, reloadEmoji } from './actions';
+import { connection, invalidateOrg, loadLatest, refreshOrgs, reloadEmoji } from './actions';
 import { notifyForMessage, notifyReminder } from './notify';
 import { invalidateChannel, invalidateUserKeys } from './e2ee';
 import { queryClient } from './query';
@@ -19,11 +19,13 @@ export function connectSocket() {
 
   s.on('connect', () => {
     set({ connected: true });
+    connection.epoch++;
+    const { orgId, lists } = get();
+    // Catch up on messages posted before this socket could hear them: while offline, or (on the first
+    // connect) between a channel's history loading and the socket joining.
+    for (const id of Object.keys(lists)) loadLatest(Number(id)).catch(() => {});
     if (wasConnected) {
-      // Catch up on anything missed while offline.
-      const { orgId, lists } = get();
       if (orgId) invalidateOrg(orgId);
-      for (const id of Object.keys(lists)) loadLatest(Number(id)).catch(() => {});
       refreshOrgs().catch(() => {});
     }
     wasConnected = true;
