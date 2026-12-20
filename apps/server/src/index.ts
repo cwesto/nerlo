@@ -58,10 +58,15 @@ export async function buildApp() {
 
   // Serve the built web client in production (or whenever it has been built).
   if (existsSync(join(config.webDist, 'index.html'))) {
-    await app.register(staticFiles, { root: config.webDist, wildcard: false, maxAge: '1h' });
+    // The page itself is always revalidated, so browsers and the apps pick up a new version on their next load.
+    // Vite's assets carry a content hash in their names, so they can be kept for good.
+    await app.register(staticFiles, {
+      root: config.webDist, wildcard: false, cacheControl: false,
+      setHeaders: (reply: any, filePath: string) => reply.header('Cache-Control',
+        filePath.endsWith('.html') ? 'no-cache' : /[\\/]assets[\\/]/.test(filePath) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600'),
+    });
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith('/api/') || req.url.startsWith('/files/') || req.url.startsWith('/socket.io') || req.url.startsWith('/downloads/')) return reply.code(404).send({ error: 'Not found' });
-      reply.header('Cache-Control', 'no-cache');
       return reply.sendFile('index.html');
     });
   }

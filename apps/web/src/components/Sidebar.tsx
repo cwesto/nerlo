@@ -22,7 +22,7 @@ export function channelLabel(c: Channel, meId: number, users: Record<number, any
 }
 
 type Filter = 'all' | 'unread' | 'channels' | 'people';
-const FILTER_KEY = 'nerlo.inboxFilter';
+const FILTER_KEY = 'hearth.inboxFilter';
 
 export function Sidebar() {
   const org = useOrg();

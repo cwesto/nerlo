@@ -245,13 +245,13 @@ export async function toggleReaction(messageId: ID, emoji: string) {
 
 export function rememberEmoji(emoji: string) {
   try {
-    const list: string[] = JSON.parse(localStorage.getItem('nerlo.recentEmoji') ?? '[]');
-    localStorage.setItem('nerlo.recentEmoji', JSON.stringify([emoji, ...list.filter((e) => e !== emoji)].slice(0, 24)));
+    const list: string[] = JSON.parse(localStorage.getItem('hearth.recentEmoji') ?? '[]');
+    localStorage.setItem('hearth.recentEmoji', JSON.stringify([emoji, ...list.filter((e) => e !== emoji)].slice(0, 24)));
   } catch {}
 }
 
 export function recentEmoji(): string[] {
-  try { return JSON.parse(localStorage.getItem('nerlo.recentEmoji') ?? '[]'); } catch { return []; }
+  try { return JSON.parse(localStorage.getItem('hearth.recentEmoji') ?? '[]'); } catch { return []; }
 }
 
 const readTimers = new Map<ID, ReturnType<typeof setTimeout>>();

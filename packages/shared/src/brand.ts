@@ -3,5 +3,5 @@ export const BRAND = {
   name: 'Nerlo',
   tagline: 'A quiet place for your team to talk.',
   protocol: 'nerlo', // deep links: nerlo://
-  appId: 'net.nerlo.app',
+  appId: 'net.hearth.app',
 } as const;

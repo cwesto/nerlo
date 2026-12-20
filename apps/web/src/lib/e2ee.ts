@@ -25,7 +25,8 @@ export interface ClientMessage extends Message { dec?: DecState; decError?: stri
 
 // ---------- device storage (IndexedDB holds non-extractable keys) ----------
 interface DeviceRecord { userId: ID; keyId: ID; identity: C.Identity; deviceKey: CryptoKey; sealed: string }
-const DB = 'nerlo-e2ee';
+// Storage names keep the app's pre-rename name, so devices keep their keys and trust records.
+const DB = 'hearth-e2ee';
 function idb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const r = indexedDB.open(DB, 1);
@@ -151,8 +152,8 @@ function publicKey(id: ID): Promise<PublicKeys | null> {
   return p;
 }
 
-const SEEN = 'nerlo.e2ee.seen';
-const VERIFIED = 'nerlo.e2ee.verified';
+const SEEN = 'hearth.e2ee.seen';
+const VERIFIED = 'hearth.e2ee.verified';
 function loadVerified(): Record<ID, string> { try { return JSON.parse(localStorage.getItem(VERIFIED) ?? '{}'); } catch { return {}; } }
 
 /** Trust on first use: remember each person's key fingerprint and flag changes. */

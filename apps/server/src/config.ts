@@ -18,6 +18,9 @@ function loadDotEnv() {
 }
 loadDotEnv();
 
+// Servers set up before the rename to Nerlo use HEARTH_* settings: honor them unless a NERLO_* one is set.
+for (const [k, v] of Object.entries(process.env)) if (k.startsWith('HEARTH_')) process.env[`NERLO_${k.slice(7)}`] ??= v;
+
 const env = process.env;
 const dataDir = resolve(ROOT, env.NERLO_DATA_DIR ?? 'data');
 mkdirSync(resolve(dataDir, 'uploads'), { recursive: true });
@@ -48,7 +51,8 @@ export const config = {
   publicUrl: (env.NERLO_PUBLIC_URL ?? '').replace(/\/$/, ''),
   dataDir,
   uploadsDir: resolve(dataDir, 'uploads'),
-  dbPath: resolve(dataDir, 'nerlo.db'),
+  // A server from before the rename keeps its database file under the old name.
+  dbPath: resolve(dataDir, existsSync(resolve(dataDir, 'hearth.db')) && !existsSync(resolve(dataDir, 'nerlo.db')) ? 'hearth.db' : 'nerlo.db'),
   downloadsDir: resolve(dataDir, 'downloads'),
   // apps: browsers see only the download page and people chat in the desktop and iOS apps. open: the browser works too.
   browserAccess: (env.NERLO_BROWSER_ACCESS === 'open' ? 'open' : 'apps') as 'apps' | 'open',
@@ -72,7 +76,7 @@ export const config = {
     keyFile: resolve(ROOT, env.NERLO_APNS_KEY_FILE),
     keyId: env.NERLO_APNS_KEY_ID,
     teamId: env.NERLO_APNS_TEAM_ID,
-    bundleId: env.NERLO_APNS_BUNDLE_ID ?? 'net.nerlo.app',
+    bundleId: env.NERLO_APNS_BUNDLE_ID ?? 'net.hearth.app',
     production: env.NERLO_APNS_PRODUCTION === 'true',
   } as { keyFile: string; keyId: string; teamId: string; bundleId: string; production: boolean } | null : null,
   secureCookies: env.NERLO_SECURE_COOKIES === 'true' || (env.NERLO_PUBLIC_URL ?? '').startsWith('https://'),

@@ -16,7 +16,10 @@ services:
       NERLO_HOST: 0.0.0.0
     volumes:
       - data:/data
-    networks: [web]
+    networks:
+      web:
+        # Also reachable as hearth:4000, the tunnel target of servers set up before the rename to Nerlo.
+        aliases: [hearth]
 
 volumes:
   data:

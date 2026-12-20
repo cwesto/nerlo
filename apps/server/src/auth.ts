@@ -24,7 +24,8 @@ export async function verifyPassword(pw: string, stored: string | null): Promise
   return timingSafeEqual(key, got);
 }
 
-export const SESSION_COOKIE = 'nerlo_session';
+// Named for the app before the rename, so existing sign-ins stay valid.
+export const SESSION_COOKIE = 'hearth_session';
 const SESSION_DAYS = 60;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 

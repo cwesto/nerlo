@@ -11,8 +11,9 @@ import { Transform, type Readable } from 'node:stream';
 import { config } from './config.ts';
 
 const derive = (info: string) => Buffer.from(hkdfSync('sha256', Buffer.from(config.secret), Buffer.alloc(0), info, 32));
-const TEXT_KEY = derive('nerlo-at-rest-text-v1');
-const FILE_KEY = derive('nerlo-at-rest-file-v1');
+// 'hearth' is the app's name before the rename; new labels would make existing data unreadable.
+const TEXT_KEY = derive('hearth-at-rest-text-v1');
+const FILE_KEY = derive('hearth-at-rest-file-v1');
 const PREFIX = 'e1:';
 
 export function sealText(plain: string): string {

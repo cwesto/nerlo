@@ -5,7 +5,7 @@
 #                     | publish-downloads <release-folder on this machine>
 #                     | export-backups <folder on this machine>
 set -euo pipefail
-REPO="${REPO:-/srv/nerlo}"
+REPO="${REPO:-$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)}"
 dc() { docker compose -f "$REPO/deploy/docker/compose.yml" "$@"; }
 tty=(); [[ -t 0 && -t 1 ]] || tty=(-T)
 cli() { dc exec "${tty[@]}" nerlo node --disable-warning=ExperimentalWarning apps/server/src/cli.ts "$@"; }

@@ -5,11 +5,17 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 const BRAND = { name: 'Nerlo', protocol: 'nerlo' };
+const LEGACY = { name: 'Hearth', protocol: 'hearth' }; // the app's name before the rename
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
 
 app.setName(BRAND.name);
-if (isWin) app.setAppUserModelId('net.nerlo.app');
+// An install from before the rename keeps its data folder: saved server, sign-in, encryption keys and settings.
+{
+  const legacy = path.join(app.getPath('appData'), LEGACY.name);
+  if (fs.existsSync(legacy) && !fs.existsSync(app.getPath('userData'))) app.setPath('userData', legacy);
+}
+if (isWin) app.setAppUserModelId('net.hearth.app');
 
 // ---------- settings ----------
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
@@ -38,7 +44,8 @@ if (insecureOrigin) app.commandLine.appendSwitch('unsafely-treat-insecure-origin
 
 // ---------- single instance + deep links ----------
 if (!app.requestSingleInstanceLock()) { app.quit(); }
-app.setAsDefaultProtocolClient(BRAND.protocol);
+// Links made before the rename use hearth://, so answer to both.
+for (const p of [BRAND.protocol, LEGACY.protocol]) app.setAsDefaultProtocolClient(p);
 
 function handleDeepLink(url) {
   // nerlo://o/acme/c/12  ->  /o/acme/c/12
@@ -51,7 +58,7 @@ function handleDeepLink(url) {
 }
 app.on('open-url', (e, url) => { e.preventDefault(); handleDeepLink(url); });
 app.on('second-instance', (_e, argv) => {
-  const link = argv.find((a) => a.startsWith(`${BRAND.protocol}://`));
+  const link = argv.find((a) => a.startsWith(`${BRAND.protocol}://`) || a.startsWith(`${LEGACY.protocol}://`));
   if (link) handleDeepLink(link);
   showWindow();
 });
@@ -300,7 +307,7 @@ function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTi
 
 // ---------- lifecycle ----------
 app.whenReady().then(() => {
-  const link = process.argv.find((a) => a.startsWith(`${BRAND.protocol}://`));
+  const link = process.argv.find((a) => a.startsWith(`${BRAND.protocol}://`) || a.startsWith(`${LEGACY.protocol}://`));
   if (link) handleDeepLink(link);
   setupPermissions();
   buildAppMenu();

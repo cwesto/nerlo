@@ -16,8 +16,8 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { QuickSwitcher } from '../components/QuickSwitcher';
 import { Spinner } from '../components/ui';
 
-const LAST_ORG = 'nerlo.lastOrg';
-const lastChannelKey = (orgId: number) => `nerlo.lastChannel.${orgId}`;
+const LAST_ORG = 'hearth.lastOrg';
+const lastChannelKey = (orgId: number) => `hearth.lastChannel.${orgId}`;
 
 export function Shell() {
   const orgs = useStore((s) => s.orgs);

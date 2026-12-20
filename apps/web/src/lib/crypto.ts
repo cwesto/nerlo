@@ -62,8 +62,9 @@ async function aesKey(raw: Uint8Array, usages: KeyUsage[] = ['encrypt', 'decrypt
 export async function derivePasswordKeys(password: string, saltB64: string, iters = KDF_ITERS): Promise<{ authKey: string; encKey: CryptoKey }> {
   const base = await subtle().importKey('raw', utf8(password.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
   const master = await subtle().deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(saltB64), iterations: iters }, base, 256);
-  const auth = await hkdfBits(master, 'nerlo-auth-v1');
-  const enc = await hkdfBits(master, 'nerlo-enc-v1');
+  // Key labels below say 'hearth' (the app's name before the rename): changing them would lock out existing accounts and data.
+  const auth = await hkdfBits(master, 'hearth-auth-v1');
+  const enc = await hkdfBits(master, 'hearth-enc-v1');
   return { authKey: b64url(auth), encKey: await aesKey(enc) };
 }
 export const newSalt = () => b64(random(16));
@@ -102,11 +103,11 @@ export async function importIdentity(s: IdentitySecret): Promise<Identity> {
 
 /** The identity secret encrypted under a wrapping key (the password's enc key, or this device's key). */
 export async function wrapIdentity(s: IdentitySecret, key: CryptoKey): Promise<string> {
-  return JSON.stringify({ v: 1, ...(await seal(key, utf8(JSON.stringify(s)), 'nerlo-identity-v1')) });
+  return JSON.stringify({ v: 1, ...(await seal(key, utf8(JSON.stringify(s)), 'hearth-identity-v1')) });
 }
 export async function unwrapIdentity(blob: string, key: CryptoKey): Promise<IdentitySecret> {
   const box = JSON.parse(blob);
-  return JSON.parse(td.decode(await open(key, box, 'nerlo-identity-v1')));
+  return JSON.parse(td.decode(await open(key, box, 'hearth-identity-v1')));
 }
 
 // ---------- conversation keys ----------
@@ -114,7 +115,7 @@ export const newConversationKey = () => random(32);
 export const importConversationKey = (raw: Uint8Array) => aesKey(raw);
 export const newKeyId = () => b64url(random(12));
 
-const wrapContext = (channelId: number, keyId: string, userId: number, userKeyId: number) => `nerlo-wrap-v1|${channelId}|${keyId}|${userId}|${userKeyId}`;
+const wrapContext = (channelId: number, keyId: string, userId: number, userKeyId: number) => `hearth-wrap-v1|${channelId}|${keyId}|${userId}|${userKeyId}`;
 
 /** Encrypt a conversation key to one member's X25519 public key. */
 export async function wrapFor(raw: Uint8Array, recipientXPub: string, ctx: { channelId: number; keyId: string; userId: number; userKeyId: number }): Promise<string> {
@@ -139,7 +140,7 @@ export async function unwrapFor(wrapped: string, me: Identity, ctx: { channelId:
 // ---------- messages ----------
 export interface EnvelopeLike { v: 1; k: string; sk: number; iv: string; ct: string; sig: string }
 export interface MsgContext { channelId: number; senderId: number; keyId: string; parentId: number | null }
-const msgAad = (c: MsgContext) => `nerlo-msg-v1|${c.channelId}|${c.senderId}|${c.keyId}|${c.parentId ?? 0}`;
+const msgAad = (c: MsgContext) => `hearth-msg-v1|${c.channelId}|${c.senderId}|${c.keyId}|${c.parentId ?? 0}`;
 
 export async function encryptMessage(payload: unknown, key: CryptoKey, ctx: MsgContext, signer: { ePriv: CryptoKey; keyId: number }): Promise<EnvelopeLike> {
   const aad = msgAad(ctx);
@@ -175,7 +176,7 @@ export async function decryptFile(data: ArrayBuffer, keyB64: string, ivB64: stri
 
 // ---------- verification ----------
 async function userDigits(userId: number, xPub: string, ePub: string): Promise<string[]> {
-  let h: Uint8Array = concat(utf8(`nerlo-safety-v1|${userId}|`), unb64(xPub), unb64(ePub));
+  let h: Uint8Array = concat(utf8(`hearth-safety-v1|${userId}|`), unb64(xPub), unb64(ePub));
   for (let i = 0; i < 1024; i++) h = new Uint8Array(await subtle().digest('SHA-512', h as BufferSource));
   const groups: string[] = [];
   for (let i = 0; i < 6; i++) {

@@ -61,6 +61,7 @@ export function applyPrefs(p: Prefs) {
   meta.name = 'theme-color';
   meta.content = getComputedStyle(root).getPropertyValue('--canvas').trim() || (isDark ? '#1b1a19' : '#f7f6f3');
   document.head.appendChild(meta);
-  try { localStorage.setItem('nerlo.prefs', JSON.stringify(p)); } catch {}
+  // Browser storage keys keep the 'hearth.' prefix from before the rename, so saved settings and drafts survive.
+  try { localStorage.setItem('hearth.prefs', JSON.stringify(p)); } catch {}
   (window as any).nerloNative?.setTheme?.(isDark ? 'dark' : 'light');
 }

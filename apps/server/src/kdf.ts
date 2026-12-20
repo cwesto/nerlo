@@ -18,7 +18,8 @@ const pbkdf2Async = promisify(pbkdf2);
 
 export async function deriveAuthKey(password: string, saltB64: string, iters = KDF_ITERS): Promise<string> {
   const master = await pbkdf2Async(password.normalize('NFKC'), Buffer.from(saltB64, 'base64'), iters, 32, 'sha256');
-  return Buffer.from(hkdfSync('sha256', master, Buffer.alloc(0), 'nerlo-auth-v1', 32)).toString('base64url');
+  // 'hearth' is the app's name before the rename; the label must match existing accounts (and apps/web/src/lib/crypto.ts).
+  return Buffer.from(hkdfSync('sha256', master, Buffer.alloc(0), 'hearth-auth-v1', 32)).toString('base64url');
 }
 
 export const newKdfSalt = () => randomBytes(16).toString('base64');

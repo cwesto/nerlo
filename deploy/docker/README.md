@@ -163,6 +163,29 @@ docker compose -f deploy/docker/compose.yml start
 
 For a `--no-key` snapshot, write your saved key to `/data/secret.key` the same way.
 
+## Upgrading a server from before the rename (Hearth)
+
+Nerlo used to be called Hearth. A server set up then runs a `hearth` container with its data in the `hearth_data`
+volume, settings in `hearth.env` and `hearth-update` / `hearth-backup` timers. Until it's migrated, `update.sh` refuses
+to deploy, so it can't start a second, empty server beside the old one. Migrate once, on the server:
+
+```sh
+git -C /srv/hearth pull                                  # as the account that owns the repo (skip if the timer already pulled)
+sudo /srv/hearth/deploy/docker/migrate-from-hearth.sh
+```
+
+The script copies `hearth.env` to `nerlo.env`, builds the new image while the old server keeps running, then copies
+the volume into `nerlo_data` and starts Nerlo. The server is down only for that copy. If Nerlo doesn't come up with
+your existing accounts, it restarts the old server and changes nothing else. On success it swaps the timers and
+`hearth-admin` for their Nerlo versions. Accounts, passwords, sign-ins, messages and encryption keys all carry over,
+and the old `hearth:4000` tunnel target keeps working.
+
+It keeps `hearth_data` and `hearth.env` as a fallback. Once you're happy, delete them:
+`docker volume rm hearth_data` and `rm /srv/hearth/deploy/docker/hearth.env`.
+
+Browsers and apps that loaded the site in the hour before the upgrade may keep the old page until that hour is up.
+A hard reload (⌘⇧R or Ctrl+Shift+R, or **View → Force Reload** in the desktop app) shows the new one straight away.
+
 ## Everyday admin
 
 ```sh

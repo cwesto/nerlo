@@ -245,7 +245,7 @@ function AccountTab() {
   useEffect(() => { load(); }, []);
   const device = (ua: string) => {
     const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : 'Unknown';
-    const app = /Electron|NerloDesktop/.test(ua) ? 'Desktop app' : /NerloMobile/.test(ua) ? 'Mobile app' : /Firefox/.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+    const app = /Electron|NerloDesktop|HearthDesktop/.test(ua) ? 'Desktop app' : /NerloMobile|HearthMobile/.test(ua) ? 'Mobile app' : /Firefox/.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
     return `${app} on ${os}`;
   };
   return (

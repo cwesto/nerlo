@@ -17,7 +17,7 @@ npm run open          # opens ios/App/App.xcodeproj in Xcode
 In Xcode, select the **App** target → **Signing & Capabilities**:
 
 1. Choose your team (your Apple developer account).
-2. Change the bundle identifier from `net.nerlo.app` to your own, for example `com.yourcompany.nerlo`. Use the same value in
+2. Change the bundle identifier from `net.hearth.app` to your own, for example `com.yourcompany.nerlo`. Use the same value in
    `capacitor.config.json` (`appId`) and in the server's `NERLO_APNS_BUNDLE_ID`.
 3. Click **+ Capability** and add **Push Notifications** and **Background Modes**. In Background Modes, tick *Remote notifications* and *Audio*.
    The entitlements file and Info.plist entries are already in place.

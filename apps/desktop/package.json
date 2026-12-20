@@ -23,7 +23,7 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "net.nerlo.app",
+    "appId": "net.hearth.app",
     "productName": "Nerlo",
     "copyright": "Nerlo",
     "directories": {
@@ -41,7 +41,8 @@
       {
         "name": "Nerlo",
         "schemes": [
-          "nerlo"
+          "nerlo",
+          "hearth"
         ]
       }
     ],
