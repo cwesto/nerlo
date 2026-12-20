@@ -18,7 +18,8 @@ In Xcode, select the **App** target → **Signing & Capabilities**:
 
 1. Choose your team (your Apple developer account).
 2. Change the bundle identifier from `net.hearth.app` to your own, for example `com.yourcompany.nerlo`. Use the same value in
-   `capacitor.config.json` (`appId`) and in the server's `NERLO_APNS_BUNDLE_ID`.
+   `capacitor.config.json` (`appId`) and in the server's `NERLO_APNS_BUNDLE_ID`. If you already ship the app (it was called Hearth before
+   the rename), keep the identifier you ship under. A new one makes a separate app, and installed copies wouldn't update.
 3. Click **+ Capability** and add **Push Notifications** and **Background Modes**. In Background Modes, tick *Remote notifications* and *Audio*.
    The entitlements file and Info.plist entries are already in place.
 

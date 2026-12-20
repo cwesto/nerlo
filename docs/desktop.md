@@ -96,3 +96,15 @@ and offers to restart. To publish an update:
 
 macOS only installs updates when the app is signed. On Linux, only the AppImage updates itself; `.deb` and `.rpm`
 installs update by installing the new package.
+
+### Updating apps installed before the rename (Hearth)
+
+The app ID is still `net.hearth.app`, so Nerlo builds update Hearth installs in place. The app keeps its saved server,
+sign-in and encryption keys, and still opens `hearth://` links.
+
+- **macOS:** the update has to be signed with the same certificate as the installed app. An auto-updated app keeps its
+  old file name, `Hearth.app`, in Applications, but shows Nerlo everywhere else. Installing from the new `.dmg` gives
+  `Nerlo.app`, so delete `Hearth.app` afterwards.
+- **Linux `.deb` / `.rpm`:** the package is now called `nerlo`. Install it, then remove the old one with
+  `sudo apt remove hearth` or `sudo dnf remove hearth`.
+- Delete old `Hearth-*` files from `apps/desktop/release` before building, so they aren't published again.

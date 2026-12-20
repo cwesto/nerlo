@@ -2,7 +2,7 @@
   "name": "@nerlo/desktop",
   "productName": "Nerlo",
   "desktopName": "nerlo.desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Nerlo desktop app",
   "author": "Nerlo",
@@ -90,7 +90,7 @@
       "desktop": {
         "entry": {
           "StartupWMClass": "Nerlo",
-          "MimeType": "x-scheme-handler/nerlo;"
+          "MimeType": "x-scheme-handler/nerlo;x-scheme-handler/hearth;"
         }
       },
       "executableName": "nerlo",
