@@ -1,1 +1,1 @@
-{ "name": "Nerlo", "short_name": "Nerlo", "start_url": "/", "display": "standalone", "background_color": "#1c1917", "theme_color": "#1c1917", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{ "name": "Nerlo", "short_name": "Nerlo", "start_url": "/", "display": "standalone", "background_color": "#1c1917", "theme_color": "#1c1917", "icons": [{ "src": "/icon.svg?v=2", "sizes": "any", "type": "image/svg+xml" }] }

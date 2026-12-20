@@ -51,7 +51,7 @@ export async function notifyForMessage(raw: Message) {
   const url = `/o/${org?.slug ?? ''}/c/${c.id}${m.parentId ? `?thread=${m.parentId}` : ''}`;
   if (native?.notify) { native.notify({ title, body, url }); return; }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const n = new Notification(title, { body, tag: `c${c.id}`, icon: '/icon.svg', silent: true });
+  const n = new Notification(title, { body, tag: `c${c.id}`, icon: '/icon.svg?v=2', silent: true });
   n.onclick = () => { window.focus(); history.pushState(null, '', url); dispatchEvent(new PopStateEvent('popstate')); n.close(); };
 }
 
@@ -84,7 +84,7 @@ export async function notifyReminder(item: SavedItem) {
   const native = (window as any).nerloNative;
   if (native?.notify) { native.notify({ title: 'Reminder', body: text, url }); return; }
   if ('Notification' in window && Notification.permission === 'granted') {
-    const n = new Notification('Reminder', { body: text, tag: `r${m.id}`, icon: '/icon.svg' });
+    const n = new Notification('Reminder', { body: text, tag: `r${m.id}`, icon: '/icon.svg?v=2' });
     n.onclick = () => { window.focus(); history.pushState(null, '', url); dispatchEvent(new PopStateEvent('popstate')); n.close(); };
   }
 }
