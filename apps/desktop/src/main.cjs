@@ -1,15 +1,15 @@
-// Hearth desktop shell. The app itself is the web client served by your Hearth server;
+// Nerlo desktop shell. The app itself is the web client served by your Nerlo server;
 // this wraps it with native notifications, a tray icon, badges, deep links and window memory.
 const { app, BrowserWindow, Notification, Tray, Menu, shell, ipcMain, nativeImage, session, nativeTheme, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
-const BRAND = { name: 'Hearth', protocol: 'hearth' };
+const BRAND = { name: 'Nerlo', protocol: 'nerlo' };
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
 
 app.setName(BRAND.name);
-if (isWin) app.setAppUserModelId('net.hearth.app');
+if (isWin) app.setAppUserModelId('net.nerlo.app');
 
 // ---------- settings ----------
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
@@ -41,7 +41,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); }
 app.setAsDefaultProtocolClient(BRAND.protocol);
 
 function handleDeepLink(url) {
-  // hearth://o/acme/c/12  ->  /o/acme/c/12
+  // nerlo://o/acme/c/12  ->  /o/acme/c/12
   try {
     const u = new URL(url);
     const p = '/' + [u.host, u.pathname.replace(/^\//, '')].filter(Boolean).join('/') + u.search;
@@ -243,7 +243,7 @@ ipcMain.handle('connect', async (_e, raw) => {
   try {
     const res = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(6000) });
     const data = await res.json();
-    if (!data.ok) throw new Error('Not a Hearth server');
+    if (!data.ok) throw new Error('Not a Nerlo server');
   } catch (e) {
     return { ok: false, error: `Couldn't find a ${BRAND.name} server at ${url}.` };
   }
@@ -274,7 +274,7 @@ function setupPermissions() {
     cb(ok);
   });
   ses.setPermissionCheckHandler((_wc, permission, requestingOrigin) => requestingOrigin === serverOrigin() && allowed.has(permission));
-  ses.setUserAgent(`${ses.getUserAgent()} HearthDesktop/${app.getVersion()}`);
+  ses.setUserAgent(`${ses.getUserAgent()} NerloDesktop/${app.getVersion()}`);
 }
 
 // ---------- updates ----------

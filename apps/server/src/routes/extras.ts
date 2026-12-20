@@ -1,6 +1,6 @@
 // Saved messages and reminders, scheduled messages, disappearing messages.
 import type { FastifyInstance } from 'fastify';
-import type { SavedItem, ScheduledMessage } from '@hearth/shared';
+import type { SavedItem, ScheduledMessage } from '@nerlo/shared';
 import { all, one, run, now } from '../db.ts';
 import { requireAuth } from '../auth.ts';
 import { assertCanRead, getChannelRow, getMessage, isChannelMember, serializeMessages } from '../model.ts';

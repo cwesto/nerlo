@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Lock, LockOpen, ShieldCheck, ShieldAlert, Copy, Smartphone, AlertTriangle } from 'lucide-react';
-import type { Channel, ID, PublicKeys } from '@hearth/shared';
+import type { Channel, ID, PublicKeys } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { set, useStore, errorToast, toast, displayName } from '../lib/store';
 import { useE2ee, unlockWithPassword, resetKeys, safetyNumberWith, markVerified, isVerified, dismissKeyChange, rewrapBackup } from '../lib/e2ee';

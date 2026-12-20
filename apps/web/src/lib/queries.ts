@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { Group, ID, SavedItem, ScheduledMessage } from '@hearth/shared';
+import type { Group, ID, SavedItem, ScheduledMessage } from '@nerlo/shared';
 import { api } from './api';
 
 export const useGroups = (orgId: ID | null) =>

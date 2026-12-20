@@ -4,15 +4,15 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-dl-'));
+process.env.NERLO_DATA_DIR = mkdtempSync(join(tmpdir(), 'nerlo-dl-'));
 // These suites cover other features on an open server; test/hosting.test.ts covers the closed defaults.
-process.env.HEARTH_SIGNUP = 'open';
-process.env.HEARTH_ORG_CREATION = 'anyone';
-process.env.HEARTH_JOIN_APPROVAL = 'off';
-process.env.HEARTH_UNFURL = 'off';
-process.env.HEARTH_GITHUB_POLL_SECONDS = '0';
+process.env.NERLO_SIGNUP = 'open';
+process.env.NERLO_ORG_CREATION = 'anyone';
+process.env.NERLO_JOIN_APPROVAL = 'off';
+process.env.NERLO_UNFURL = 'off';
+process.env.NERLO_GITHUB_POLL_SECONDS = '0';
 process.env.NODE_ENV = 'test';
-delete process.env.HEARTH_BROWSER_ACCESS;
+delete process.env.NERLO_BROWSER_ACCESS;
 
 const { buildApp } = await import('../src/index.ts');
 const { publishDownloads, describe } = await import('../src/downloads.ts');
@@ -25,13 +25,13 @@ test('servers are apps-only unless browser access is turned on', async () => {
 });
 
 test('installer names are recognised; update feeds and zips are not offered', () => {
-  assert.deepEqual(describe('darwin', 'Hearth-0.1.0-arm64.dmg'), { platform: 'mac', kind: 'dmg', arch: 'arm64', name: 'Hearth-0.1.0-arm64.dmg', version: '0.1.0' });
-  assert.equal(describe('darwin', 'Hearth-0.1.0.dmg')?.arch, 'x64');
-  assert.equal(describe('win32', 'Hearth Setup 0.1.0.exe')?.kind, 'exe');
-  assert.equal(describe('linux', 'Hearth-0.1.0-aarch64.rpm')?.arch, 'arm64');
-  assert.equal(describe('darwin', 'Hearth-0.1.0-arm64-mac.zip'), null);
+  assert.deepEqual(describe('darwin', 'Nerlo-0.1.0-arm64.dmg'), { platform: 'mac', kind: 'dmg', arch: 'arm64', name: 'Nerlo-0.1.0-arm64.dmg', version: '0.1.0' });
+  assert.equal(describe('darwin', 'Nerlo-0.1.0.dmg')?.arch, 'x64');
+  assert.equal(describe('win32', 'Nerlo Setup 0.1.0.exe')?.kind, 'exe');
+  assert.equal(describe('linux', 'Nerlo-0.1.0-aarch64.rpm')?.arch, 'arm64');
+  assert.equal(describe('darwin', 'Nerlo-0.1.0-arm64-mac.zip'), null);
   assert.equal(describe('linux', 'latest-linux.yml'), null);
-  assert.equal(describe('win32', 'Hearth Setup 0.1.0.exe.blockmap'), null);
+  assert.equal(describe('win32', 'Nerlo Setup 0.1.0.exe.blockmap'), null);
 });
 
 test('publishing a release folder lists the newest installers, publicly, and serves them', async () => {
@@ -39,19 +39,19 @@ test('publishing a release folder lists the newest installers, publicly, and ser
   assert.equal(empty.statusCode, 200);
   assert.deepEqual(empty.json().files, []);
 
-  const rel = mkdtempSync(join(tmpdir(), 'hearth-rel-'));
-  for (const f of ['Hearth-0.1.0-arm64.dmg', 'Hearth-0.2.0-arm64.dmg', 'Hearth-0.2.0.dmg', 'Hearth-0.2.0-arm64-mac.zip', 'latest-mac.yml', 'Hearth Setup 0.2.0.exe', 'latest.yml', 'Hearth-0.2.0-amd64.deb', 'Hearth-0.2.0-x86_64.AppImage', 'builder-debug.yml'])
+  const rel = mkdtempSync(join(tmpdir(), 'nerlo-rel-'));
+  for (const f of ['Nerlo-0.1.0-arm64.dmg', 'Nerlo-0.2.0-arm64.dmg', 'Nerlo-0.2.0.dmg', 'Nerlo-0.2.0-arm64-mac.zip', 'latest-mac.yml', 'Nerlo Setup 0.2.0.exe', 'latest.yml', 'Nerlo-0.2.0-amd64.deb', 'Nerlo-0.2.0-x86_64.AppImage', 'builder-debug.yml'])
     writeFileSync(join(rel, f), 'x'.repeat(10));
   mkdirSync(join(rel, 'mac-arm64'));
   const copied = publishDownloads(rel);
-  assert.ok(copied.includes('darwin/latest-mac.yml') && copied.includes('win32/latest.yml') && copied.includes('darwin/Hearth-0.2.0-arm64-mac.zip'));
+  assert.ok(copied.includes('darwin/latest-mac.yml') && copied.includes('win32/latest.yml') && copied.includes('darwin/Nerlo-0.2.0-arm64-mac.zip'));
   assert.ok(!copied.some((c) => c.includes('builder-debug')));
 
   const { files } = (await app.inject({ url: '/api/downloads' })).json();
   const names = files.map((f: any) => f.name).sort();
-  assert.deepEqual(names, ['Hearth Setup 0.2.0.exe', 'Hearth-0.2.0-amd64.deb', 'Hearth-0.2.0-arm64.dmg', 'Hearth-0.2.0-x86_64.AppImage', 'Hearth-0.2.0.dmg']);
+  assert.deepEqual(names, ['Nerlo Setup 0.2.0.exe', 'Nerlo-0.2.0-amd64.deb', 'Nerlo-0.2.0-arm64.dmg', 'Nerlo-0.2.0-x86_64.AppImage', 'Nerlo-0.2.0.dmg']);
   const exe = files.find((f: any) => f.kind === 'exe');
-  assert.equal(exe.url, '/downloads/win32/Hearth%20Setup%200.2.0.exe');
+  assert.equal(exe.url, '/downloads/win32/Nerlo%20Setup%200.2.0.exe');
   const got = await app.inject({ url: exe.url });
   assert.equal(got.statusCode, 200);
   assert.equal(got.body.length, 10);

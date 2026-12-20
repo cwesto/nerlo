@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Hash, Lock, Search, Check, Copy, Trash2, X, BellOff, Bell, LogOut, Archive, UserPlus, Download } from 'lucide-react';
-import { hasPermission, type Channel, type Group, type Org, type User } from '@hearth/shared';
+import { hasPermission, type Channel, type Group, type Org, type User } from '@nerlo/shared';
 import { api } from '../../lib/api';
 import { get, set, useStore, useOrg, errorToast, toast, upsertChannel, removeChannel, displayName } from '../../lib/store';
 import { openDM, refreshOrgs } from '../../lib/actions';

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { channelName } from '@hearth/shared';
+import { channelName } from '@nerlo/shared';
 import { all, one, run, now, tx } from '../db.ts';
 import { requireAuth, requireOrg, can } from '../auth.ts';
 import { assertCanRead, channelAudience, getChannelRow, isChannelMember, isRestricted, serializeChannel, serializeMessages, type ChannelRow } from '../model.ts';

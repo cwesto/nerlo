@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { SmilePlus, MessageSquare, MoreHorizontal, Pencil, Trash2, Link2, Pin, PinOff, EyeOff, Copy, FileText, Download, ExternalLink, Bot, Bookmark, BookmarkCheck, Forward, Clock, Lock, ShieldAlert, Play, Pause, Timer, AlertCircle, RotateCw, X, Check } from 'lucide-react';
-import { hasPermission, type Attachment, type BotCard, type Embed, type Message, type Reaction, type Poll, type Forwarded, type SystemEvent } from '@hearth/shared';
+import { hasPermission, type Attachment, type BotCard, type Embed, type Message, type Reaction, type Poll, type Forwarded, type SystemEvent } from '@nerlo/shared';
 import { decryptedFileUrl, type ClientMessage } from '../lib/e2ee';
 import { editMessage, retrySend, discardFailed } from '../lib/actions';
 import { useSavedIds } from '../lib/queries';

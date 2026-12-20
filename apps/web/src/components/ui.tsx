@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import type { User } from '@hearth/shared';
+import type { User } from '@nerlo/shared';
 import { useStore } from '../lib/store';
 
 export function Button({ variant = 'default', size, className = '', loading, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary' | 'ghost' | 'danger' | 'link'; size?: 'sm' | 'lg'; loading?: boolean }) {

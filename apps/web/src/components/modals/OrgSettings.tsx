@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Users, Link2, Smile, AlertTriangle, Copy, Trash2, Check, Plus, ExternalLink, RefreshCw, UserCheck } from 'lucide-react';
 import { Github } from '../GithubIcon';
-import { ADMIN_PERMISSIONS, PERMISSION_INFO, DEFAULT_ADMIN_PERMISSIONS, hasPermission, isOrgAdmin, type AdminPermission, type GithubEvent, type JoinRequest, type OrgMember, type Role } from '@hearth/shared';
+import { ADMIN_PERMISSIONS, PERMISSION_INFO, DEFAULT_ADMIN_PERMISSIONS, hasPermission, isOrgAdmin, type AdminPermission, type GithubEvent, type JoinRequest, type OrgMember, type Role } from '@nerlo/shared';
 import { api } from '../../lib/api';
 import { get, set, useStore, useOrg, errorToast, toast } from '../../lib/store';
 import { invalidateOrg, refreshOrgs, reloadEmoji } from '../../lib/actions';
@@ -316,7 +316,7 @@ function GithubTab() {
           </ul>
         )}
         <p className="muted small gh-note">
-          {data.publicUrl ? 'New subscriptions try to register a webhook automatically. ' : 'Your server has no public URL (HEARTH_PUBLIC_URL), so updates are checked '}
+          {data.publicUrl ? 'New subscriptions try to register a webhook automatically. ' : 'Your server has no public URL (NERLO_PUBLIC_URL), so updates are checked '}
           {data.publicUrl ? `If that fails, updates are checked every ${data.pollSeconds} seconds instead.` : `every ${data.pollSeconds} seconds.`}
         </p>
       </section>

@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { X, MessageSquare, Search as SearchIcon, Pin, Users, UserPlus, Lock } from 'lucide-react';
 import { searchDecrypted } from '../lib/e2ee';
 import { Github } from './GithubIcon';
-import type { Message } from '@hearth/shared';
+import type { Message } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { get, set, useStore, upsertMessages, displayName, errorToast, useOrg } from '../lib/store';
 import { loadThread, openDM, loadLatest } from '../lib/actions';

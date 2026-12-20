@@ -1,6 +1,6 @@
 import { useLocation } from 'wouter';
 import { Building2, LogIn, Inbox, Hourglass } from 'lucide-react';
-import { BRAND } from '@hearth/shared';
+import { BRAND } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { set, useStore, errorToast, displayName } from '../lib/store';
 import { refreshOrgs } from '../lib/actions';

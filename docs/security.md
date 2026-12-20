@@ -1,6 +1,6 @@
 # Security
 
-This page explains what Hearth protects, how, and what it doesn't protect.
+This page explains what Nerlo protects, how, and what it doesn't protect.
 
 ## In short
 
@@ -31,7 +31,7 @@ password is stretched on the server instead, and encrypted DMs can't be opened. 
 
 Settings → **Security** → **Two-factor sign-in**. It works with any authenticator app (TOTP, RFC 6238). Turning it on
 gives you 10 one-time recovery codes for when you don't have your phone. If you lose both, a server admin can turn it off
-with `sudo hearth-admin disable-2fa <username>` or in the admin screen.
+with `sudo nerlo-admin disable-2fa <username>` or in the admin screen.
 
 ## End-to-end encrypted DMs
 
@@ -55,7 +55,7 @@ explains who hasn't signed in yet. A DM with the GitHub bot is never end-to-end 
 read it.
 
 **Verifying.** Click **Encrypted** in a DM's header to see your safety number with that person. If it matches on both
-screens (compare in person or on a call), nobody is in the middle. Hearth remembers each person's key and warns you
+screens (compare in person or on a call), nobody is in the middle. Nerlo remembers each person's key and warns you
 in the conversation if it changes. That's normal after they reset their keys, but worth checking if you didn't expect it.
 
 **What the server still sees:** who talks to whom and when, message sizes, reactions, and that a file was sent (not its
@@ -77,8 +77,8 @@ ciphertext can read past messages from that conversation.
 ## Encryption at rest (channels, files, tokens)
 
 Channel messages, attachments and file contents, and stored GitHub tokens are encrypted on disk with AES-256-GCM. The
-keys are derived from the server's secret key (`/var/lib/hearth/secret.key`). This protects a copied database or backup
-that doesn't include the secret key, so keep the key apart from off-site backups (`hearth-admin backup --no-key`).
+keys are derived from the server's secret key (`/var/lib/nerlo/secret.key`). This protects a copied database or backup
+that doesn't include the secret key, so keep the key apart from off-site backups (`nerlo-admin backup --no-key`).
 Because the server holds the key while it runs, it can read channels: that's what makes server-side search, link
 previews and the GitHub bot work there.
 

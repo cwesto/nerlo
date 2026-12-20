@@ -1,7 +1,7 @@
-# Hosting Hearth for your organization
+# Hosting Nerlo for your organization
 
-**Hearth has no central server.** Nobody, including the people who make Hearth, hosts a shared Hearth service for you
-to sign up to. Every organization that uses Hearth runs **its own server**, on a machine it controls, and its members
+**Nerlo has no central server.** Nobody, including the people who make Nerlo, hosts a shared Nerlo service for you
+to sign up to. Every organization that uses Nerlo runs **its own server**, on a machine it controls, and its members
 connect their apps to that server's address. Your messages, files and accounts live only on your server.
 
 This guide takes you from nothing to a working, secured server that your team can join. It assumes you're comfortable
@@ -14,7 +14,7 @@ typing commands into a terminal, but not that you've run a server before. Plan o
 3. [Step 2: Create the server](#step-2-create-the-server)
 4. [Step 3: Secure the machine](#step-3-secure-the-machine)
 5. [Step 4: Point a domain at it](#step-4-point-a-domain-at-it)
-6. [Step 5: Install Hearth](#step-5-install-hearth)
+6. [Step 5: Install Nerlo](#step-5-install-nerlo)
 7. [Step 6: Turn on HTTPS](#step-6-turn-on-https)
 8. [Step 7: Claim your server and create your organization](#step-7-claim-your-server-and-create-your-organization)
 9. [Step 8: Give your team the apps](#step-8-give-your-team-the-apps)
@@ -35,15 +35,15 @@ typing commands into a terminal, but not that you've run a server before. Plan o
  │ Windows, Linux)      │ ── https://chat. ──▶│  Tailscale)                              │
  │ iOS app              │    yourcompany.com  │      │                                   │
  │ browser (optional)   │                     │      ▼                                   │
- └──────────────────────┘                     │  Hearth server (Node.js, port 4000)      │
+ └──────────────────────┘                     │  Nerlo server (Node.js, port 4000)      │
                                               │      │                                   │
                                               │      ▼                                   │
-                                              │  /var/lib/hearth: database, uploads,     │
+                                              │  /var/lib/nerlo: database, uploads,     │
                                               │  secret key, nightly backups             │
                                               └──────────────────────────────────────────┘
 ```
 
-- **One server, one organization.** By default a Hearth server is closed. The first account becomes the **server admin**,
+- **One server, one organization.** By default a Nerlo server is closed. The first account becomes the **server admin**,
   only the server admin can create organizations, and nobody can sign up without an invite link from one of your
   admins. Usually you'll create one organization and keep it that way.
 - **The apps aren't tied to any server.** On first launch, the desktop and iOS apps ask for a server address. Each person
@@ -55,7 +55,7 @@ typing commands into a terminal, but not that you've run a server before. Plan o
 
 | Term | Meaning |
 |---|---|
-| **Server admin** | The person who manages the Hearth installation: accounts, password resets, server stats. The first account on the server. Set with `hearth-admin make-admin`. |
+| **Server admin** | The person who manages the Nerlo installation: accounts, password resets, server stats. The first account on the server. Set with `nerlo-admin make-admin`. |
 | **Organization** | A workspace with its own channels, members, groups and settings. |
 | **Owner** | Has every permission in an organization, including deleting it and naming other owners. Whoever creates the org is its first owner. |
 | **Admin** | An organization member with some permissions that an owner (or another admin) gave them. |
@@ -65,7 +65,7 @@ typing commands into a terminal, but not that you've run a server before. Plan o
 
 ## Step 1: Choose where to run it
 
-Hearth is small: one Node.js process and a SQLite database file. You can run it on:
+Nerlo is small: one Node.js process and a SQLite database file. You can run it on:
 
 | Option | Good for | Notes |
 |---|---|---|
@@ -105,7 +105,7 @@ The screens differ between providers, but the choices are the same:
 3. **Size:** as in the table above.
 4. **Region:** the one closest to most of your team.
 5. **Authentication:** choose **SSH key** and paste the contents of your `~/.ssh/id_ed25519.pub`. Avoid password login.
-6. **Backups/snapshots:** turning on the provider's weekly snapshots is cheap insurance on top of Hearth's own backups.
+6. **Backups/snapshots:** turning on the provider's weekly snapshots is cheap insurance on top of Nerlo's own backups.
 7. Create it, and note the **public IPv4 address** it shows (for example `203.0.113.10`).
 
 Connect to it from your computer:
@@ -156,7 +156,7 @@ EOF
 sudo systemctl restart ssh
 ```
 
-**4. Turn on the firewall.** Only SSH and web traffic get in. Hearth's own port (4000) stays closed to the outside;
+**4. Turn on the firewall.** Only SSH and web traffic get in. Nerlo's own port (4000) stays closed to the outside;
 HTTPS reaches it locally.
 
 ```sh
@@ -198,26 +198,26 @@ Decide on the address your team will type into the apps, such as `chat.yourcompa
 
 ---
 
-## Step 5: Install Hearth
+## Step 5: Install Nerlo
 
 On the server:
 
 ```sh
 sudo apt install -y git
-git clone https://github.com/<owner>/<repo>.git hearth     # this repository, or your organization's fork of it
-cd hearth
+git clone https://github.com/<owner>/<repo>.git nerlo     # this repository, or your organization's fork of it
+cd nerlo
 sudo ./deploy/install.sh
 ```
 
 The installer:
 
 1. Installs Node.js 24 if a recent enough version isn't already there.
-2. Creates a `hearth` system user that the server runs as, and the data folder `/var/lib/hearth`.
-3. Writes the settings file `/etc/hearth/hearth.env` (first run only; later runs leave your settings alone).
-4. Copies the app to `/opt/hearth`, installs its dependencies and builds the web client.
-5. Installs and starts the `hearth` systemd service and a nightly backup timer, plus the `hearth-admin` command.
+2. Creates a `nerlo` system user that the server runs as, and the data folder `/var/lib/nerlo`.
+3. Writes the settings file `/etc/nerlo/nerlo.env` (first run only; later runs leave your settings alone).
+4. Copies the app to `/opt/nerlo`, installs its dependencies and builds the web client.
+5. Installs and starts the `nerlo` systemd service and a nightly backup timer, plus the `nerlo-admin` command.
 
-When it finishes it prints `Hearth is running on port 4000`. Check from the server itself:
+When it finishes it prints `Nerlo is running on port 4000`. Check from the server itself:
 
 ```sh
 curl -s http://127.0.0.1:4000/api/config
@@ -231,32 +231,32 @@ the first account becomes the server admin, so do that in Step 7, once HTTPS is 
 Open the settings file:
 
 ```sh
-sudo nano /etc/hearth/hearth.env
+sudo nano /etc/nerlo/nerlo.env
 ```
 
 Every setting is explained in the file. The ones that matter most:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `HEARTH_PUBLIC_URL` | empty | The address your team uses, e.g. `https://chat.yourcompany.com`. Turns on secure cookies, GitHub webhooks and correct invite links. **Set this.** |
-| `HEARTH_HOST` | `0.0.0.0` | Set to `127.0.0.1` so Hearth only answers through Caddy, the tunnel or Tailscale. **Recommended.** |
-| `HEARTH_SIGNUP` | `invite` | `invite`: new accounts need an invite link from an admin. `open`: anyone who can reach the server can sign up. Leave it on `invite`. |
-| `HEARTH_ORG_CREATION` | `admins` | `admins`: only server admins create organizations. `anyone`: every account can. Leave it on `admins`. |
-| `HEARTH_JOIN_APPROVAL` | `on` | Whether new organizations make admins approve each person who uses an invite link. Each org can change it later in its settings. |
-| `HEARTH_BROWSER_ACCESS` | `apps` | `apps`: browsers see a download page and people chat in the apps. `open`: the full app works in a browser too. |
-| `HEARTH_MAX_UPLOAD_MB` | `50` | Largest upload. Keep at or below 100 behind Cloudflare. |
-| `HEARTH_CLIENT_IP_HEADER` | empty | Behind Cloudflare, set to `cf-connecting-ip` so sign-in rate limits see real visitor IPs. |
+| `NERLO_PUBLIC_URL` | empty | The address your team uses, e.g. `https://chat.yourcompany.com`. Turns on secure cookies, GitHub webhooks and correct invite links. **Set this.** |
+| `NERLO_HOST` | `0.0.0.0` | Set to `127.0.0.1` so Nerlo only answers through Caddy, the tunnel or Tailscale. **Recommended.** |
+| `NERLO_SIGNUP` | `invite` | `invite`: new accounts need an invite link from an admin. `open`: anyone who can reach the server can sign up. Leave it on `invite`. |
+| `NERLO_ORG_CREATION` | `admins` | `admins`: only server admins create organizations. `anyone`: every account can. Leave it on `admins`. |
+| `NERLO_JOIN_APPROVAL` | `on` | Whether new organizations make admins approve each person who uses an invite link. Each org can change it later in its settings. |
+| `NERLO_BROWSER_ACCESS` | `apps` | `apps`: browsers see a download page and people chat in the apps. `open`: the full app works in a browser too. |
+| `NERLO_MAX_UPLOAD_MB` | `50` | Largest upload. Keep at or below 100 behind Cloudflare. |
+| `NERLO_CLIENT_IP_HEADER` | empty | Behind Cloudflare, set to `cf-connecting-ip` so sign-in rate limits see real visitor IPs. |
 
 After any change:
 
 ```sh
-sudo systemctl restart hearth
+sudo systemctl restart nerlo
 ```
 
 ### Updating later
 
 ```sh
-cd ~/hearth && git pull && sudo ./deploy/install.sh
+cd ~/nerlo && git pull && sudo ./deploy/install.sh
 ```
 
 Your data and settings aren't touched, and database changes apply automatically on start.
@@ -274,19 +274,19 @@ Caddy gets and renews a free Let's Encrypt certificate by itself.
 
 ```sh
 sudo apt install -y caddy
-sudo cp ~/hearth/deploy/Caddyfile /etc/caddy/Caddyfile
+sudo cp ~/nerlo/deploy/Caddyfile /etc/caddy/Caddyfile
 sudo sed -i 's/chat.example.com/chat.yourcompany.com/' /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-Then in `/etc/hearth/hearth.env`:
+Then in `/etc/nerlo/nerlo.env`:
 
 ```sh
-HEARTH_PUBLIC_URL=https://chat.yourcompany.com
-HEARTH_HOST=127.0.0.1
+NERLO_PUBLIC_URL=https://chat.yourcompany.com
+NERLO_HOST=127.0.0.1
 ```
 
-and run `sudo systemctl restart hearth`. Ports 80 and 443 must be open in the firewall (Step 3) and your DNS A record must
+and run `sudo systemctl restart nerlo`. Ports 80 and 443 must be open in the firewall (Step 3) and your DNS A record must
 point here (Step 4). Check: `curl -s https://chat.yourcompany.com/api/health` should print `{"ok":true,...}`.
 
 ### Option B: Cloudflare Tunnel (best for office or home hardware)
@@ -294,19 +294,19 @@ point here (Step 4). Check: `curl -s https://chat.yourcompany.com/api/health` sh
 The server makes an outgoing connection to Cloudflare, so you don't open any ports and your IP stays hidden. Your domain
 must use Cloudflare DNS.
 
-1. In Cloudflare, go to **Zero Trust → Networks → Tunnels → Create a tunnel**, choose **Cloudflared** and name it `hearth`.
+1. In Cloudflare, go to **Zero Trust → Networks → Tunnels → Create a tunnel**, choose **Cloudflared** and name it `nerlo`.
 2. Cloudflare shows commands to install `cloudflared` and a `sudo cloudflared service install <TOKEN>` command. Run them on the server.
 3. Under **Public hostnames**, add `chat.yourcompany.com` → type **HTTP**, URL **`127.0.0.1:4000`**.
-4. In `/etc/hearth/hearth.env`:
+4. In `/etc/nerlo/nerlo.env`:
 
    ```sh
-   HEARTH_PUBLIC_URL=https://chat.yourcompany.com
-   HEARTH_HOST=127.0.0.1
-   HEARTH_CLIENT_IP_HEADER=cf-connecting-ip
-   HEARTH_MAX_UPLOAD_MB=100
+   NERLO_PUBLIC_URL=https://chat.yourcompany.com
+   NERLO_HOST=127.0.0.1
+   NERLO_CLIENT_IP_HEADER=cf-connecting-ip
+   NERLO_MAX_UPLOAD_MB=100
    ```
 
-   then `sudo systemctl restart hearth`.
+   then `sudo systemctl restart nerlo`.
 
 In Cloudflare, keep **WebSockets** on, turn **Rocket Loader** off, don't add "Cache Everything" rules, and don't put
 **Cloudflare Access** in front of the hostname (the apps can't complete its sign-in page). See
@@ -323,7 +323,7 @@ sudo tailscale up
 sudo tailscale serve --bg 4000          # HTTPS at https://<machine>.<tailnet>.ts.net
 ```
 
-Set `HEARTH_PUBLIC_URL=https://<machine>.<tailnet>.ts.net` and `HEARTH_HOST=127.0.0.1` in `/etc/hearth/hearth.env`, then restart.
+Set `NERLO_PUBLIC_URL=https://<machine>.<tailnet>.ts.net` and `NERLO_HOST=127.0.0.1` in `/etc/nerlo/nerlo.env`, then restart.
 
 ---
 
@@ -339,11 +339,11 @@ server admin.
    ```
 
    It should include `"needsSetup":true`. If it says `false` and you didn't create an account, someone else did:
-   stop the service (`sudo systemctl stop hearth`), delete `/var/lib/hearth/hearth.db*` and start again.
+   stop the service (`sudo systemctl stop nerlo`), delete `/var/lib/nerlo/nerlo.db*` and start again.
 
 2. Install the desktop app (you'll publish installers for your team in Step 8; for now build it or use a copy you have),
    open it and enter `chat.yourcompany.com` as the server.
-   Or, for this one step, set `HEARTH_BROWSER_ACCESS=open`, restart, and use a browser.
+   Or, for this one step, set `NERLO_BROWSER_ACCESS=open`, restart, and use a browser.
 
 3. The app shows **Set up your server**. Create your account. It becomes the **server admin**.
 
@@ -355,7 +355,7 @@ server admin.
 6. Save your server's **secret key** somewhere safe, apart from the server (a password manager is ideal):
 
    ```sh
-   sudo hearth-admin show-secret
+   sudo nerlo-admin show-secret
    ```
 
    This key encrypts messages, files and tokens on disk. Without it, no backup can be restored.
@@ -372,16 +372,16 @@ Everyone uses the same apps; only the server address differs between organizatio
   your server so your team can download them from `https://chat.yourcompany.com`:
 
   ```sh
-  sudo hearth-admin publish-downloads /path/to/apps/desktop/release
+  sudo nerlo-admin publish-downloads /path/to/apps/desktop/release
   ```
 
   The desktop apps then update themselves from your server too.
 
-- **iOS:** see [ios.md](ios.md). Set `HEARTH_IOS_URL` to your TestFlight or App Store link to show it on the download page.
+- **iOS:** see [ios.md](ios.md). Set `NERLO_IOS_URL` to your TestFlight or App Store link to show it on the download page.
 
-- **Browser:** set `HEARTH_BROWSER_ACCESS=open` if you want people to be able to chat in a browser as well.
+- **Browser:** set `NERLO_BROWSER_ACCESS=open` if you want people to be able to chat in a browser as well.
 
-Tell your team: *"Install Hearth from https://chat.yourcompany.com, and when it asks for a server, enter
+Tell your team: *"Install Nerlo from https://chat.yourcompany.com, and when it asks for a server, enter
 `chat.yourcompany.com`."*
 
 ---
@@ -416,22 +416,22 @@ If you lock yourself out (for example, every owner's account is gone), the serve
 appoint an owner from the server's command line:
 
 ```sh
-sudo hearth-admin orgs                              # list organizations and pending requests
-sudo hearth-admin create-invite <org-slug> 3        # single-use link, valid 3 days
-sudo hearth-admin make-owner <username> <org-slug>  # make someone an owner
+sudo nerlo-admin orgs                              # list organizations and pending requests
+sudo nerlo-admin create-invite <org-slug> 3        # single-use link, valid 3 days
+sudo nerlo-admin make-owner <username> <org-slug>  # make someone an owner
 ```
 
 ### Removing people
 
 **Organization settings → Members → Manage → Remove from organization** takes someone out of the organization and its
-channels. To stop someone signing in to the server at all, the server admin opens user menu → **Hearth server admin**
-and disables the account (or `sudo hearth-admin users` to find it). Disabling signs them out everywhere at once.
+channels. To stop someone signing in to the server at all, the server admin opens user menu → **Nerlo server admin**
+and disables the account (or `sudo nerlo-admin users` to find it). Disabling signs them out everywhere at once.
 
 ---
 
 ## Step 10: Choose your admins and their permissions
 
-Running an organization is easier when a few trusted people share the work. Hearth has three roles:
+Running an organization is easier when a few trusted people share the work. Nerlo has three roles:
 
 - **Owner:** can do everything, including deleting the organization and making other owners. Keep at least two owners so
   you're never locked out, and keep the list short.
@@ -478,9 +478,9 @@ The member list shows each admin's number of permissions; hover over it to see w
 
 ### Server admin is separate
 
-Being the **server admin** (accounts, password resets, server stats, the `hearth-admin` command) is a different thing
+Being the **server admin** (accounts, password resets, server stats, the `nerlo-admin` command) is a different thing
 from being an organization's owner. The first account is both. To add another server admin:
-user menu → **Hearth server admin**, or `sudo hearth-admin make-admin <username>`. Give it to as few people as possible.
+user menu → **Nerlo server admin**, or `sudo nerlo-admin make-admin <username>`. Give it to as few people as possible.
 
 ---
 
@@ -488,15 +488,15 @@ user menu → **Hearth server admin**, or `sudo hearth-admin make-admin <usernam
 
 ### Backups
 
-The installer schedules a backup every night at about 03:30. It keeps 14 snapshots in `/var/lib/hearth/backups/`,
+The installer schedules a backup every night at about 03:30. It keeps 14 snapshots in `/var/lib/nerlo/backups/`,
 each with the database, uploads and secret key. Those copies are on the same disk as the server, so **also copy backups
 off the machine**, without the key:
 
 ```sh
-sudo hearth-admin backup /mnt/offsite/hearth 30 --no-key     # e.g. a mounted NAS or backup volume, keep 30
+sudo nerlo-admin backup /mnt/offsite/nerlo 30 --no-key     # e.g. a mounted NAS or backup volume, keep 30
 ```
 
-or copy `/var/lib/hearth/backups/` elsewhere with `rsync` on a schedule. Keep the secret key (from `show-secret`) in a
+or copy `/var/lib/nerlo/backups/` elsewhere with `rsync` on a schedule. Keep the secret key (from `show-secret`) in a
 password manager, never next to the off-site backups. See [self-hosting.md](self-hosting.md#restoring) for restoring.
 
 **Test a restore once**, on a spare machine, before you need it.
@@ -504,7 +504,7 @@ password manager, never next to the off-site backups. See [self-hosting.md](self
 ### Updates
 
 ```sh
-cd ~/hearth && git pull && sudo ./deploy/install.sh
+cd ~/nerlo && git pull && sudo ./deploy/install.sh
 ```
 
 Updates restart the server; the apps reconnect by themselves. Ubuntu's own security updates install automatically
@@ -513,12 +513,12 @@ Updates restart the server; the apps reconnect by themselves. Ubuntu's own secur
 ### Keeping an eye on it
 
 ```sh
-systemctl status hearth                  # is it running?
-journalctl -u hearth -f                  # live logs
-journalctl -u hearth --since today       # today's logs
-df -h /var/lib/hearth                    # disk space
-sudo hearth-admin users                  # accounts
-sudo hearth-admin orgs                   # organizations and pending join requests
+systemctl status nerlo                  # is it running?
+journalctl -u nerlo -f                  # live logs
+journalctl -u nerlo --since today       # today's logs
+df -h /var/lib/nerlo                    # disk space
+sudo nerlo-admin users                  # accounts
+sudo nerlo-admin orgs                   # organizations and pending join requests
 ```
 
 For outside monitoring, point any uptime checker at `https://chat.yourcompany.com/api/health`. It returns
@@ -527,10 +527,10 @@ For outside monitoring, point any uptime checker at `https://chat.yourcompany.co
 ### Common admin tasks
 
 ```sh
-sudo hearth-admin reset-password alice   # prints a temporary password to give them
-sudo hearth-admin disable-2fa alice      # they lost their phone and recovery codes
-sudo hearth-admin make-admin alice       # server admin
-sudo systemctl restart hearth
+sudo nerlo-admin reset-password alice   # prints a temporary password to give them
+sudo nerlo-admin disable-2fa alice      # they lost their phone and recovery codes
+sudo nerlo-admin make-admin alice       # server admin
+sudo systemctl restart nerlo
 ```
 
 After a password reset, that person's earlier end-to-end encrypted DMs can't be opened anymore. That's by design:
@@ -542,16 +542,16 @@ nobody, including a server admin, can read them without the old password. See [s
 
 | Problem | What to check |
 |---|---|
-| The app says it can't reach the server | `curl -s https://chat.yourcompany.com/api/health` from your computer. If that fails: is Caddy, the tunnel or Tailscale running? `systemctl status hearth caddy` or `systemctl status cloudflared`. Does DNS point at the right IP (`dig +short chat.yourcompany.com`)? |
+| The app says it can't reach the server | `curl -s https://chat.yourcompany.com/api/health` from your computer. If that fails: is Caddy, the tunnel or Tailscale running? `systemctl status nerlo caddy` or `systemctl status cloudflared`. Does DNS point at the right IP (`dig +short chat.yourcompany.com`)? |
 | It works in a browser but not in the app | Behind Cloudflare: Bot Fight Mode or Cloudflare Access is in the way. See Step 6, option B. |
 | "Sign-up on this server needs an invite link" | Working as intended. Send the person an invite link. |
 | Someone used the invite link but can't see anything | They're waiting for approval. Check **Organization settings → Join requests**. |
-| "Only the server admin can create organizations on this server" | Working as intended (`HEARTH_ORG_CREATION=admins`). The server admin creates organizations. |
+| "Only the server admin can create organizations on this server" | Working as intended (`NERLO_ORG_CREATION=admins`). The server admin creates organizations. |
 | An admin can't see a settings tab or menu item | They don't have the permission for it. An owner can add it under **Members → Manage → Edit permissions…**. |
-| Invite links show the wrong address | Set `HEARTH_PUBLIC_URL` and restart. |
+| Invite links show the wrong address | Set `NERLO_PUBLIC_URL` and restart. |
 | Huddles connect but nobody hears anyone | Strict networks need a TURN server. See [self-hosting.md](self-hosting.md#voice-huddles-and-nat). |
 | Caddy can't get a certificate | Ports 80 and 443 must be open (`sudo ufw status`), and the DNS A record must point at this server. `journalctl -u caddy -n 50`. |
-| The service won't start | `journalctl -u hearth -n 50`. A typo in `/etc/hearth/hearth.env` is the usual cause. |
+| The service won't start | `journalctl -u nerlo -n 50`. A typo in `/etc/nerlo/nerlo.env` is the usual cause. |
 
 ---
 
@@ -561,8 +561,8 @@ nobody, including a server admin, can read them without the old password. See [s
 - [ ] Your own sudo user; password and root SSH logins off
 - [ ] Firewall on (`ufw`), automatic security updates on
 - [ ] DNS name pointing at the server (or a tunnel / Tailscale name)
-- [ ] Hearth installed with `deploy/install.sh` (or Docker)
-- [ ] `HEARTH_PUBLIC_URL` and `HEARTH_HOST=127.0.0.1` set; HTTPS working
+- [ ] Nerlo installed with `deploy/install.sh` (or Docker)
+- [ ] `NERLO_PUBLIC_URL` and `NERLO_HOST=127.0.0.1` set; HTTPS working
 - [ ] Server claimed straight away: your account is the server admin
 - [ ] Organization created; logo and color set
 - [ ] Secret key saved in a password manager

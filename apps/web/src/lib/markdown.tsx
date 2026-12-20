@@ -1,6 +1,6 @@
 // A small, safe message formatter: builds React elements, never raw HTML.
 import { Fragment, type ReactNode } from 'react';
-import type { Channel, CustomEmoji, User } from '@hearth/shared';
+import type { Channel, CustomEmoji, User } from '@nerlo/shared';
 import { shortcodeToEmoji } from './emoji';
 
 export interface RenderCtx {

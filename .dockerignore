@@ -12,5 +12,5 @@ playwright-report
 .env
 .env.*
 !.env.example
-deploy/docker/hearth.env
+deploy/docker/nerlo.env
 *.log

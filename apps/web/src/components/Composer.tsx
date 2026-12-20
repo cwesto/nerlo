@@ -6,7 +6,7 @@ import { scheduleMessage } from '../lib/actions';
 import { remindChoices } from './modals/MessageModals';
 import { set as setStore, toast } from '../lib/store';
 import { queryClient } from '../lib/query';
-import type { Attachment, ID } from '@hearth/shared';
+import type { Attachment, ID } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { get, useStore, errorToast } from '../lib/store';
 import { sendMessage } from '../lib/actions';
@@ -44,7 +44,7 @@ interface Upload { key: number; file: File; progress: number; done?: Attachment;
 type Suggest = { kind: '@' | '#' | ':'; query: string; start: number; items: { key: string; label: React.ReactNode; insert: string }[]; index: number };
 
 let uploadKey = 0;
-const draftKey = (channelId: ID, parentId?: ID | null) => `hearth.draft.${channelId}.${parentId ?? 0}`;
+const draftKey = (channelId: ID, parentId?: ID | null) => `nerlo.draft.${channelId}.${parentId ?? 0}`;
 
 export function Composer({ channelId, parentId = null, placeholder, autoFocus = true }: { channelId: ID; parentId?: ID | null; placeholder: string; autoFocus?: boolean }) {
   const [text, setText] = useState(() => localStorage.getItem(draftKey(channelId, parentId)) ?? '');
@@ -60,8 +60,8 @@ export function Composer({ channelId, parentId = null, placeholder, autoFocus = 
   const [customSched, setCustomSched] = useState(false);
   const [recording, setRecording] = useState(false);
   const [plusAnchor, setPlusAnchor] = useState<HTMLElement | null>(null);
-  const [fmtOpen, setFmtOpen] = useState(() => localStorage.getItem('hearth.fmtBar') === '1');
-  useEffect(() => { localStorage.setItem('hearth.fmtBar', fmtOpen ? '1' : '0'); }, [fmtOpen]);
+  const [fmtOpen, setFmtOpen] = useState(() => localStorage.getItem('nerlo.fmtBar') === '1');
+  useEffect(() => { localStorage.setItem('nerlo.fmtBar', fmtOpen ? '1' : '0'); }, [fmtOpen]);
 
   useEffect(() => { if (autoFocus && matchMedia('(pointer: fine)').matches) ta.current?.focus(); }, [channelId, parentId]);
   useEffect(() => {

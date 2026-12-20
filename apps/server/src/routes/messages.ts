@@ -9,7 +9,7 @@ import { broadcastMessageUpdate, indexMessage, postMessage, removeMessage, delet
 import { channelAudience } from '../model.ts';
 import { unfurlMessage } from '../unfurl.ts';
 import { openJson, sealJson, sealText } from '../seal.ts';
-import { extractMentions, type Attachment, type Forwarded } from '@hearth/shared';
+import { extractMentions, type Attachment, type Forwarded } from '@nerlo/shared';
 import { randomBytes } from 'node:crypto';
 
 export const attachmentSchema = z.object({

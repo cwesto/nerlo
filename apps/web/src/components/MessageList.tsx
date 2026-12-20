@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, Hash, Lock } from 'lucide-react';
-import type { Channel, Message } from '@hearth/shared';
+import type { Channel, Message } from '@nerlo/shared';
 import { useStore } from '../lib/store';
 import { loadLatest, loadNewer, loadOlder } from '../lib/actions';
 import { dayLabel, sameDay } from '../lib/time';

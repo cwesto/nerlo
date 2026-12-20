@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Channel, CustomEmoji, Huddle, ID, Me, Message, MyJoinRequest, Org, PendingInvite, Prefs, Role, User } from '@hearth/shared';
-import { DEFAULT_PREFS } from '@hearth/shared';
+import type { Channel, CustomEmoji, Huddle, ID, Me, Message, MyJoinRequest, Org, PendingInvite, Prefs, Role, User } from '@nerlo/shared';
+import { DEFAULT_PREFS } from '@nerlo/shared';
 import type { ClientMessage } from './e2ee';
 
 export interface MessageList { ids: ID[]; hasMoreBefore: boolean; hasMoreAfter: boolean; loaded: boolean }

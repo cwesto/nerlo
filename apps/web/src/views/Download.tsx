@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Copy, Download as DownloadIcon, ExternalLink, Laptop, Monitor, Smartphone, Terminal } from 'lucide-react';
-import { BRAND, type Download } from '@hearth/shared';
+import { BRAND, type Download } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { useServerConfig } from '../lib/queries';
 import { toast, useStore } from '../lib/store';
@@ -41,7 +41,7 @@ export function DownloadPage({ invite }: { invite?: string }) {
         <div className="auth-brand"><Logo size={30} /><span>{BRAND.name}</span></div>
         <DownloadBody standalone invite={invite} />
       </div>
-      <p className="dl-foot">Already installed? <a href={invite ? `hearth://invite/${invite}` : 'hearth://'}>Open {BRAND.name}</a></p>
+      <p className="dl-foot">Already installed? <a href={invite ? `nerlo://invite/${invite}` : 'nerlo://'}>Open {BRAND.name}</a></p>
     </div>
   );
 }
@@ -70,7 +70,7 @@ function DownloadBody({ standalone, invite }: { standalone?: boolean; invite?: s
   useEffect(() => { detectArch(os).then(setArch); }, [os]);
   const files = data?.files ?? [];
   const best = pick(files, os, arch);
-  // The server's configured address (HEARTH_PUBLIC_URL), so a page opened by IP doesn't hand out the IP.
+  // The server's configured address (NERLO_PUBLIC_URL), so a page opened by IP doesn't hand out the IP.
   const server = cfg?.publicUrl || location.origin;
   // Every organization runs its own server. Only point people at this one when they're joining it (an invite link)
   // or already belong to it; a stranger who lands here is told to ask their own organization for its address.
@@ -119,7 +119,7 @@ function DownloadBody({ standalone, invite }: { standalone?: boolean; invite?: s
             so ask your organization’s admin for the address and an invite.
           </li>
         )}
-        <li>{invite ? <><strong>Open your invite</strong> in the app: <a href={`hearth://invite/${invite}`}>open invite</a>, or paste the code <code className="dl-code">{invite}</code> under “Join with an invite”.</> : <><strong>Sign in</strong>, or create an account if you don’t have one.</>}</li>
+        <li>{invite ? <><strong>Open your invite</strong> in the app: <a href={`nerlo://invite/${invite}`}>open invite</a>, or paste the code <code className="dl-code">{invite}</code> under “Join with an invite”.</> : <><strong>Sign in</strong>, or create an account if you don’t have one.</>}</li>
       </ol>
 
       <div className="dl-grid">
@@ -146,7 +146,7 @@ function DownloadBody({ standalone, invite }: { standalone?: boolean; invite?: s
 
       {!files.length && (
         <p className="dl-empty muted">{isAdmin
-          ? <>No installers are published on this server yet. Build them (docs/desktop.md), then run <code>hearth-admin publish-downloads</code> on the server.</>
+          ? <>No installers are published on this server yet. Build them (docs/desktop.md), then run <code>nerlo-admin publish-downloads</code> on the server.</>
           : 'The person who runs this server hasn’t published the apps yet. Check back soon.'}</p>
       )}
       {!standalone && appsOnly && <p className="muted small dl-share">To invite someone, share <button className="btn-link" onClick={() => copy(server, 'Link')}>{server}</button>. In a web browser it opens this page.</p>}

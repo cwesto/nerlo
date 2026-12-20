@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Hash, Lock, Plus, X, Search } from 'lucide-react';
-import type { Channel, ID } from '@hearth/shared';
+import type { Channel, ID } from '@nerlo/shared';
 import { api } from '../../lib/api';
 import { useStore, errorToast, toast } from '../../lib/store';
 import { sendMessage } from '../../lib/actions';

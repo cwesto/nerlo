@@ -1,5 +1,5 @@
 [Unit]
-Description=Check for Hearth updates every 2 minutes
+Description=Check for Nerlo updates every 2 minutes
 
 [Timer]
 OnBootSec=1min

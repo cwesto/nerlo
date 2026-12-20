@@ -17,8 +17,8 @@ npm run open          # opens ios/App/App.xcodeproj in Xcode
 In Xcode, select the **App** target → **Signing & Capabilities**:
 
 1. Choose your team (your Apple developer account).
-2. Change the bundle identifier from `net.hearth.app` to your own, for example `com.yourcompany.hearth`. Use the same value in
-   `capacitor.config.json` (`appId`) and in the server's `HEARTH_APNS_BUNDLE_ID`.
+2. Change the bundle identifier from `net.nerlo.app` to your own, for example `com.yourcompany.nerlo`. Use the same value in
+   `capacitor.config.json` (`appId`) and in the server's `NERLO_APNS_BUNDLE_ID`.
 3. Click **+ Capability** and add **Push Notifications** and **Background Modes**. In Background Modes, tick *Remote notifications* and *Audio*.
    The entitlements file and Info.plist entries are already in place.
 
@@ -34,25 +34,25 @@ the microphone on secure pages.
 2. Copy it to the server and allow the service to read it:
 
    ```sh
-   sudo cp AuthKey_ABC123XYZ.p8 /etc/hearth/
-   sudo chown root:hearth /etc/hearth/AuthKey_ABC123XYZ.p8 && sudo chmod 640 /etc/hearth/AuthKey_ABC123XYZ.p8
+   sudo cp AuthKey_ABC123XYZ.p8 /etc/nerlo/
+   sudo chown root:nerlo /etc/nerlo/AuthKey_ABC123XYZ.p8 && sudo chmod 640 /etc/nerlo/AuthKey_ABC123XYZ.p8
    ```
 
-3. Add these settings to `/etc/hearth/hearth.env`, then run `sudo systemctl restart hearth`:
+3. Add these settings to `/etc/nerlo/nerlo.env`, then run `sudo systemctl restart nerlo`:
 
    ```
-   HEARTH_APNS_KEY_FILE=/etc/hearth/AuthKey_ABC123XYZ.p8
-   HEARTH_APNS_KEY_ID=ABC123XYZ
-   HEARTH_APNS_TEAM_ID=YOURTEAMID
-   HEARTH_APNS_BUNDLE_ID=com.yourcompany.hearth
-   HEARTH_APNS_PRODUCTION=false     # true for TestFlight / App Store builds
+   NERLO_APNS_KEY_FILE=/etc/nerlo/AuthKey_ABC123XYZ.p8
+   NERLO_APNS_KEY_ID=ABC123XYZ
+   NERLO_APNS_TEAM_ID=YOURTEAMID
+   NERLO_APNS_BUNDLE_ID=com.yourcompany.nerlo
+   NERLO_APNS_PRODUCTION=false     # true for TestFlight / App Store builds
    ```
 
 The app asks for notification permission after sign-in and registers the device with your server. Pushes go out for
 mentions, DMs and @here or @channel while you're not connected anywhere else. They respect each person's notification setting and
 muted channels. Tapping a push opens that conversation.
 
-Builds you run from Xcode use the APNs *sandbox*, so keep `HEARTH_APNS_PRODUCTION=false`. TestFlight and App Store builds use
+Builds you run from Xcode use the APNs *sandbox*, so keep `NERLO_APNS_PRODUCTION=false`. TestFlight and App Store builds use
 production APNs, so set it to `true` (or run two servers).
 
 ## Distributing to your team

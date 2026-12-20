@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Hearth</string>
+        <string>Nerlo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -49,11 +49,11 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Hearth uses the microphone for voice huddles.</string>
+	<string>Nerlo uses the microphone for voice huddles.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Hearth uses the camera to share photos and, later, for video calls.</string>
+	<string>Nerlo uses the camera to share photos and, later, for video calls.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Hearth lets you share photos from your library.</string>
+	<string>Nerlo lets you share photos from your library.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoadsInWebContent</key>

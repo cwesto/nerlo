@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BRAND } from '@hearth/shared';
+import { BRAND } from '@nerlo/shared';
 import { api } from '../../lib/api';
 import { useStore, errorToast } from '../../lib/store';
 import { fileSize, relative } from '../../lib/time';

@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { webcrypto } from 'node:crypto';
 
-process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-sec-'));
+process.env.NERLO_DATA_DIR = mkdtempSync(join(tmpdir(), 'nerlo-sec-'));
 // These suites cover other features on an open server; test/hosting.test.ts covers the closed defaults.
-process.env.HEARTH_SIGNUP = 'open';
-process.env.HEARTH_ORG_CREATION = 'anyone';
-process.env.HEARTH_JOIN_APPROVAL = 'off';
-process.env.HEARTH_UNFURL = 'off';
-process.env.HEARTH_GITHUB_POLL_SECONDS = '0';
+process.env.NERLO_SIGNUP = 'open';
+process.env.NERLO_ORG_CREATION = 'anyone';
+process.env.NERLO_JOIN_APPROVAL = 'off';
+process.env.NERLO_UNFURL = 'off';
+process.env.NERLO_GITHUB_POLL_SECONDS = '0';
 process.env.NODE_ENV = 'test';
 
 const { buildApp } = await import('../src/index.ts');
@@ -73,7 +73,7 @@ test('message text, attachments and files are encrypted at rest, and search stil
   assert.ok(row.body.startsWith('e1:') && !row.body.includes('roadmap'));
   assert.ok(row.attachments.startsWith('e1:') && !row.attachments.includes('notes'));
   // On disk the file is ciphertext.
-  const dir = join(process.env.HEARTH_DATA_DIR!, 'uploads', file.url.split('/')[2]);
+  const dir = join(process.env.NERLO_DATA_DIR!, 'uploads', file.url.split('/')[2]);
   assert.ok(!readFileSync(join(dir, readdirSync(dir)[0])).toString().includes('launch codes'));
   // Through the API it's plaintext, with range requests.
   const full = await call('GET', file.url, alice.token);

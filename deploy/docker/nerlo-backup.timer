@@ -1,5 +1,5 @@
 [Unit]
-Description=Back up Hearth nightly
+Description=Back up Nerlo nightly
 
 [Timer]
 OnCalendar=*-*-* 03:30

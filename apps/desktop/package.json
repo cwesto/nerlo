@@ -1,12 +1,12 @@
 {
-  "name": "@hearth/desktop",
-  "productName": "Hearth",
-  "desktopName": "hearth.desktop",
+  "name": "@nerlo/desktop",
+  "productName": "Nerlo",
+  "desktopName": "nerlo.desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "Hearth desktop app",
-  "author": "Hearth",
-  "homepage": "https://hearth.invalid",
+  "description": "Nerlo desktop app",
+  "author": "Nerlo",
+  "homepage": "https://nerlo.invalid",
   "main": "src/main.cjs",
   "scripts": {
     "dev": "electron .",
@@ -23,9 +23,9 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "net.hearth.app",
-    "productName": "Hearth",
-    "copyright": "Hearth",
+    "appId": "net.nerlo.app",
+    "productName": "Nerlo",
+    "copyright": "Nerlo",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -39,9 +39,9 @@
     "asar": true,
     "protocols": [
       {
-        "name": "Hearth",
+        "name": "Nerlo",
         "schemes": [
-          "hearth"
+          "nerlo"
         ]
       }
     ],
@@ -68,12 +68,12 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Hearth uses the microphone for voice huddles.",
-        "NSCameraUsageDescription": "Hearth may use the camera for video calls."
+        "NSMicrophoneUsageDescription": "Nerlo uses the microphone for voice huddles.",
+        "NSCameraUsageDescription": "Nerlo may use the camera for video calls."
       }
     },
     "dmg": {
-      "title": "Hearth",
+      "title": "Nerlo",
       "writeUpdateInfo": false
     },
     "linux": {
@@ -84,17 +84,17 @@
       ],
       "category": "Network;Chat;InstantMessaging",
       "icon": "build/icon.png",
-      "maintainer": "Hearth",
+      "maintainer": "Nerlo",
       "synopsis": "Team chat for your own server",
       "desktop": {
         "entry": {
-          "StartupWMClass": "Hearth",
-          "MimeType": "x-scheme-handler/hearth;"
+          "StartupWMClass": "Nerlo",
+          "MimeType": "x-scheme-handler/nerlo;"
         }
       },
-      "executableName": "hearth",
+      "executableName": "nerlo",
       "syncDesktopName": true,
-      "artifactName": "Hearth-${version}-${arch}.${ext}"
+      "artifactName": "Nerlo-${version}-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -107,14 +107,14 @@
         }
       ],
       "icon": "build/icon.png",
-      "executableName": "Hearth"
+      "executableName": "Nerlo"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Hearth"
+      "shortcutName": "Nerlo"
     },
     "publish": [
       {

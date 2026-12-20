@@ -4,13 +4,13 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-test-'));
+process.env.NERLO_DATA_DIR = mkdtempSync(join(tmpdir(), 'nerlo-test-'));
 // These suites cover other features on an open server; test/hosting.test.ts covers the closed defaults.
-process.env.HEARTH_SIGNUP = 'open';
-process.env.HEARTH_ORG_CREATION = 'anyone';
-process.env.HEARTH_JOIN_APPROVAL = 'off';
-process.env.HEARTH_UNFURL = 'off';
-process.env.HEARTH_GITHUB_POLL_SECONDS = '0';
+process.env.NERLO_SIGNUP = 'open';
+process.env.NERLO_ORG_CREATION = 'anyone';
+process.env.NERLO_JOIN_APPROVAL = 'off';
+process.env.NERLO_UNFURL = 'off';
+process.env.NERLO_GITHUB_POLL_SECONDS = '0';
 process.env.NODE_ENV = 'test';
 
 const { buildApp } = await import('../src/index.ts');

@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Runs a Hearth admin command inside the running container. Symlink it to /usr/local/bin/hearth-admin.
-# Usage: hearth-admin users | orgs | create-invite <org> [days] | make-owner <user> <org> | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
+# Runs a Nerlo admin command inside the running container. Symlink it to /usr/local/bin/nerlo-admin.
+# Usage: nerlo-admin users | orgs | create-invite <org> [days] | make-owner <user> <org> | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
 #                     | backup [keep] [--no-key] | show-secret
 #                     | publish-downloads <release-folder on this machine>
 #                     | export-backups <folder on this machine>
 set -euo pipefail
-REPO="${REPO:-/srv/hearth}"
+REPO="${REPO:-/srv/nerlo}"
 dc() { docker compose -f "$REPO/deploy/docker/compose.yml" "$@"; }
 tty=(); [[ -t 0 && -t 1 ]] || tty=(-T)
-cli() { dc exec "${tty[@]}" hearth node --disable-warning=ExperimentalWarning apps/server/src/cli.ts "$@"; }
+cli() { dc exec "${tty[@]}" nerlo node --disable-warning=ExperimentalWarning apps/server/src/cli.ts "$@"; }
 
 case "${1:-}" in
   publish-downloads)
     # the release folder is on the host, so copy it into the container first
-    src="${2:?usage: hearth-admin publish-downloads <release-folder>}"
-    dc exec -T -u root hearth rm -rf /tmp/release
-    dc cp "$src/." hearth:/tmp/release
+    src="${2:?usage: nerlo-admin publish-downloads <release-folder>}"
+    dc exec -T -u root nerlo rm -rf /tmp/release
+    dc cp "$src/." nerlo:/tmp/release
     cli publish-downloads /tmp/release
-    dc exec -T -u root hearth rm -rf /tmp/release
+    dc exec -T -u root nerlo rm -rf /tmp/release
     ;;
   backup)
     # backups always go to /data/backups in the volume; copy them out with export-backups
@@ -26,9 +26,9 @@ case "${1:-}" in
     cli backup /data/backups "$keep" "$@"
     ;;
   export-backups)
-    dest="${2:?usage: hearth-admin export-backups <folder>}"
+    dest="${2:?usage: nerlo-admin export-backups <folder>}"
     mkdir -p "$dest"
-    dc cp hearth:/data/backups/. "$dest"
+    dc cp nerlo:/data/backups/. "$dest"
     echo "Copied backups to $dest"
     ;;
   *) cli "$@" ;;

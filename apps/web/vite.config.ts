@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const api = process.env.HEARTH_API ?? 'http://localhost:4000';
+const api = process.env.NERLO_API ?? 'http://localhost:4000';
 
 export default defineConfig({
   plugins: [react()],

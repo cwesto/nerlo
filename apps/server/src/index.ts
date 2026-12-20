@@ -5,7 +5,7 @@ import staticFiles from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BRAND } from '@hearth/shared';
+import { BRAND } from '@nerlo/shared';
 import { config } from './config.ts';
 import './db.ts';
 import { HttpError } from './errors.ts';
@@ -30,7 +30,7 @@ import { startJobs } from './jobs.ts';
 
 export async function buildApp() {
   const app = Fastify({
-    logger: { level: process.env.HEARTH_LOG_LEVEL ?? 'warn' },
+    logger: { level: process.env.NERLO_LOG_LEVEL ?? 'warn' },
     trustProxy: true,
     bodyLimit: 2 * 1024 * 1024,
   });

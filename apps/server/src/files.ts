@@ -8,7 +8,7 @@ import { config } from './config.ts';
 import { run, now } from './db.ts';
 import { bad } from './errors.ts';
 import { encryptFile } from './seal.ts';
-import type { Attachment } from '@hearth/shared';
+import type { Attachment } from '@nerlo/shared';
 
 export function safeName(name: string) {
   const n = basename(name).replace(/[^\w.\- ()]+/g, '_').replace(/^\.+/, '').slice(-120);

@@ -10,7 +10,7 @@ import { ALL_EVENTS, DEFAULT_EVENTS, botUserId, ensureBotInOrg, handleWebhook, t
 import { joinChannel, emitChannelUpdate, postMessage } from '../messaging.ts';
 import { emitTo } from '../realtime.ts';
 import { config } from '../config.ts';
-import type { GithubEvent } from '@hearth/shared';
+import type { GithubEvent } from '@nerlo/shared';
 
 export default async function (app: FastifyInstance) {
   // Webhook receiver: raw body needed for the signature check.

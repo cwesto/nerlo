@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
-import { BRAND, type Me, type Org } from '@hearth/shared';
+import { BRAND, type Me, type Org } from '@nerlo/shared';
 import { api, ApiError } from '../lib/api';
 import { derivePasswordKeys, kdfSupported, newSalt, KDF_ITERS } from '../lib/crypto';
 import { setPendingEncKey, initE2ee } from '../lib/e2ee';

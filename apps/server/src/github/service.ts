@@ -5,7 +5,7 @@ import { joinChannel, postMessage, emitChannelUpdate } from '../messaging.ts';
 import { formatEvent, type Notice } from './format.ts';
 import { GitHub, githubFor } from './client.ts';
 import { config } from '../config.ts';
-import type { GithubEvent } from '@hearth/shared';
+import type { GithubEvent } from '@nerlo/shared';
 
 export const ALL_EVENTS: GithubEvent[] = ['pull_request', 'issues', 'push', 'release', 'workflow_run', 'review', 'issue_comment'];
 export const DEFAULT_EVENTS: GithubEvent[] = ['pull_request', 'issues', 'release', 'workflow_run', 'review'];

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Headphones, Pin, Info, ChevronLeft, BellOff, Users } from 'lucide-react';
-import type { Channel } from '@hearth/shared';
+import type { Channel } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { get, set, useStore, upsertChannel, errorToast, useOrg } from '../lib/store';
 import { loadAround, loadLatest, markRead } from '../lib/actions';

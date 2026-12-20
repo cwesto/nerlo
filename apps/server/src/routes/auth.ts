@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { BRAND } from '@hearth/shared';
+import { BRAND } from '@nerlo/shared';
 import { one, run, now, tx } from '../db.ts';
 import { hashPassword, verifyPassword, createSession, setSessionCookie, destroySession, SESSION_COOKIE, requireAuth } from '../auth.ts';
 import { getMe, userOrgs } from '../model.ts';

@@ -11,7 +11,7 @@ export class GitHub {
       authorization: `Bearer ${this.token}`,
       accept: 'application/vnd.github+json',
       'x-github-api-version': '2022-11-28',
-      'user-agent': 'Hearth-Chat',
+      'user-agent': 'Nerlo-Chat',
       ...(init.body ? { 'content-type': 'application/json' } : {}),
     };
     if (init.etag) headers['if-none-match'] = init.etag;

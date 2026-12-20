@@ -13,4 +13,4 @@ apps/mobile/ios/App/App/config.xml
 apps/mobile/ios/build
 
 # Docker deploy settings on the server (deploy/docker/README.md)
-deploy/docker/hearth.env
+deploy/docker/nerlo.env

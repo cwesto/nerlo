@@ -1,19 +1,19 @@
-# Hearth in Docker, reached through a Cloudflare Tunnel container on the same "web" network (no ports published).
+# Nerlo in Docker, reached through a Cloudflare Tunnel container on the same "web" network (no ports published).
 # Create the network first if nothing else has: docker network create web
 # To publish a port instead of using a tunnel, add  ports: ["127.0.0.1:4000:4000"]  and put Caddy in front.
-# Settings: copy ../../.env.example to hearth.env next to this file (see README.md).
-name: hearth
+# Settings: copy ../../.env.example to nerlo.env next to this file (see README.md).
+name: nerlo
 services:
-  hearth:
+  nerlo:
     build: ../..
-    image: hearth:latest
+    image: nerlo:latest
     restart: unless-stopped
-    env_file: hearth.env
+    env_file: nerlo.env
     environment:
-      # fixed by the image layout; these win over hearth.env
-      HEARTH_DATA_DIR: /data
-      HEARTH_PORT: "4000"
-      HEARTH_HOST: 0.0.0.0
+      # fixed by the image layout; these win over nerlo.env
+      NERLO_DATA_DIR: /data
+      NERLO_PORT: "4000"
+      NERLO_HOST: 0.0.0.0
     volumes:
       - data:/data
     networks: [web]

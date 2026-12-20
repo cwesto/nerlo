@@ -1,8 +1,8 @@
-// Where the web client is running: inside one of the Hearth apps, or a plain browser (and on which OS).
+// Where the web client is running: inside one of the Nerlo apps, or a plain browser (and on which OS).
 import { isNativeMobile } from './mobile';
 
 /** True in the desktop app (Electron) and the iOS app (Capacitor). */
-export const inApp = () => !!(window as any).hearthNative || isNativeMobile();
+export const inApp = () => !!(window as any).nerloNative || isNativeMobile();
 
 export type OS = 'mac' | 'windows' | 'linux' | 'ios' | 'android' | 'other';
 

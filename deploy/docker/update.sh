@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Pull main; if it moved, rebuild and restart Hearth. Run by hearth-update.timer every 2 minutes.
+# Pull main; if it moved, rebuild and restart Nerlo. Run by nerlo-update.timer every 2 minutes.
 # A failed build leaves the running version up.
 set -euo pipefail
 # braces: bash parses the whole script before running it, so the reset below can rewrite this file safely
 {
-  REPO="${REPO:-/srv/hearth}"
+  REPO="${REPO:-/srv/nerlo}"
   BRANCH="${BRANCH:-main}"
   cd "$REPO"
   git fetch --quiet origin "$BRANCH"

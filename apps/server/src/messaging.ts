@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { all, one, run, tx, now } from './db.ts';
-import { extractMentions, hasBroadcast, type Attachment, type BotCard, type Envelope, type Forwarded, type Message, type Poll, type SystemEvent } from '@hearth/shared';
+import { extractMentions, hasBroadcast, type Attachment, type BotCard, type Envelope, type Forwarded, type Message, type Poll, type SystemEvent } from '@nerlo/shared';
 import { channelAudience, getChannelRow, getMessage, isChannelMember, isRestricted, serializeChannel, type ChannelRow } from './model.ts';
 import { emitTo } from './realtime.ts';
 import { bad, forbidden } from './errors.ts';

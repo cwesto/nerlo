@@ -1,14 +1,14 @@
 [Unit]
-Description=Hearth team chat
+Description=Nerlo team chat
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=hearth
-Group=hearth
-WorkingDirectory=/opt/hearth
-EnvironmentFile=/etc/hearth/hearth.env
+User=nerlo
+Group=nerlo
+WorkingDirectory=/opt/nerlo
+EnvironmentFile=/etc/nerlo/nerlo.env
 Environment=NODE_ENV=production
 ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning apps/server/src/index.ts
 Restart=always
@@ -25,7 +25,7 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
-ReadWritePaths=/var/lib/hearth
+ReadWritePaths=/var/lib/nerlo
 
 [Install]
 WantedBy=multi-user.target

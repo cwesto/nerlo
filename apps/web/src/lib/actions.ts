@@ -1,6 +1,6 @@
 import { forgetPushToken } from './mobile';
-import { hasPermission } from '@hearth/shared';
-import type { Channel, CustomEmoji, ID, Me, Message, MyJoinRequest, Org, OrgMember, PendingInvite, Prefs, Attachment, Forwarded, SecretPayload } from '@hearth/shared';
+import { hasPermission } from '@nerlo/shared';
+import type { Channel, CustomEmoji, ID, Me, Message, MyJoinRequest, Org, OrgMember, PendingInvite, Prefs, Attachment, Forwarded, SecretPayload } from '@nerlo/shared';
 import { encryptFor, rememberSent, sendMode, forgetDevice, initE2ee, type ClientMessage } from './e2ee';
 import { api } from './api';
 import { get, set, upsertChannel, upsertMessages, upsertUsers, mergeIds, addMessage, errorToast } from './store';
@@ -231,13 +231,13 @@ export async function toggleReaction(messageId: ID, emoji: string) {
 
 export function rememberEmoji(emoji: string) {
   try {
-    const list: string[] = JSON.parse(localStorage.getItem('hearth.recentEmoji') ?? '[]');
-    localStorage.setItem('hearth.recentEmoji', JSON.stringify([emoji, ...list.filter((e) => e !== emoji)].slice(0, 24)));
+    const list: string[] = JSON.parse(localStorage.getItem('nerlo.recentEmoji') ?? '[]');
+    localStorage.setItem('nerlo.recentEmoji', JSON.stringify([emoji, ...list.filter((e) => e !== emoji)].slice(0, 24)));
   } catch {}
 }
 
 export function recentEmoji(): string[] {
-  try { return JSON.parse(localStorage.getItem('hearth.recentEmoji') ?? '[]'); } catch { return []; }
+  try { return JSON.parse(localStorage.getItem('nerlo.recentEmoji') ?? '[]'); } catch { return []; }
 }
 
 const readTimers = new Map<ID, ReturnType<typeof setTimeout>>();

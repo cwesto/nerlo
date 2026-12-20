@@ -1,14 +1,12 @@
-# Hearth
+# Nerlo
 
-> **There is no shared Hearth server.** Each organization runs Hearth on its own server and its members connect their
+> **There is no shared Nerlo server.** Each organization runs Nerlo on its own server and its members connect their
 > apps to that server's address. To set one up, follow **[docs/hosting-your-own-server.md](docs/hosting-your-own-server.md)**.
 
 Team chat you host yourself: organizations, channels, direct messages, threads, interest groups,
 custom emoji, voice huddles and a GitHub bot. It runs as one small Node server with a SQLite database,
 and comes as desktop apps for macOS, Linux and Windows and an iOS app. In a browser, your server shows a download page
-(set `HEARTH_BROWSER_ACCESS=open` to allow the full app in browsers too).
-
-> “Hearth” is a placeholder name. To rename the app, see [Renaming](#renaming).
+(set `NERLO_BROWSER_ACCESS=open` to allow the full app in browsers too).
 
 ## What's in it
 
@@ -26,7 +24,7 @@ and comes as desktop apps for macOS, Linux and Windows and an iOS app. In a brow
 - **Search** across messages (full-text, with `in:` and `from:` filters). Encrypted DMs are searched on your device. There's also an activity feed of mentions and replies.
 - **Appearance:** 7 themes (light, dark, dim, paper, midnight, high contrast, system), 9 accent colors, 4 fonts, text size, compact or comfortable density, corner style, sidebar style, 12- or 24-hour clock and reduced motion. Settings are saved per person.
 - **Presence, typing indicators**, notifications (desktop, in-app and iOS push), drafts, a quick switcher (⌘K / Ctrl+K) and keyboard shortcuts.
-- **Server admin:** user list, disable or enable accounts, reset passwords and view stats, either in the app or with `hearth-admin` on the server.
+- **Server admin:** user list, disable or enable accounts, reset passwords and view stats, either in the app or with `nerlo-admin` on the server.
 
 ## Quick start (development)
 
@@ -37,8 +35,8 @@ npm install
 npm run dev
 ```
 
-Run `npm run desktop` and connect the app to http://localhost:5173. The first account you create becomes the server admin. Sign-up is invite-only by default; put `HEARTH_SIGNUP=open` in `.env` to sign up test accounts freely. The API runs on port 4000 and Vite proxies to it. Data goes to `./data`.
-In a browser, http://localhost:5173 shows the download page. To develop in the browser instead, put `HEARTH_BROWSER_ACCESS=open` in `.env`.
+Run `npm run desktop` and connect the app to http://localhost:5173. The first account you create becomes the server admin. Sign-up is invite-only by default; put `NERLO_SIGNUP=open` in `.env` to sign up test accounts freely. The API runs on port 4000 and Vite proxies to it. Data goes to `./data`.
+In a browser, http://localhost:5173 shows the download page. To develop in the browser instead, put `NERLO_BROWSER_ACCESS=open` in `.env`.
 
 ```sh
 npm test          # server tests
@@ -50,18 +48,18 @@ npm start         # production server on :4000
 
 ## Hosting your organization's server
 
-Every organization hosts its own Hearth. **[docs/hosting-your-own-server.md](docs/hosting-your-own-server.md)** walks
+Every organization hosts its own Nerlo. **[docs/hosting-your-own-server.md](docs/hosting-your-own-server.md)** walks
 through it end to end: choosing a VPS or your own hardware, securing it, DNS, installing, HTTPS, claiming the server,
 inviting and approving people, and choosing admins and their permissions.
 
 The short version, on Ubuntu Server:
 
 ```sh
-git clone <this repo> hearth && cd hearth
+git clone <this repo> nerlo && cd nerlo
 sudo ./deploy/install.sh
 ```
 
-This installs Node if needed, sets up a `hearth` system user, builds the app, and starts it as a systemd service on port 4000. It also schedules a nightly backup. Run the script again after `git pull` to update. See [docs/self-hosting.md](docs/self-hosting.md) for more on HTTPS options, backups and restoring, and [deploy/docker/README.md](deploy/docker/README.md) to run it in Docker.
+This installs Node if needed, sets up a `nerlo` system user, builds the app, and starts it as a systemd service on port 4000. It also schedules a nightly backup. Run the script again after `git pull` to update. See [docs/self-hosting.md](docs/self-hosting.md) for more on HTTPS options, backups and restoring, and [deploy/docker/README.md](deploy/docker/README.md) to run it in Docker.
 
 ## Apps
 
@@ -99,6 +97,6 @@ The name appears in a few places:
 - `apps/web/index.html` (`<title>`) and `apps/web/public/manifest.webmanifest`.
 - `apps/desktop/package.json` (`productName`, `build.appId`, `build.productName`), `BRAND` in `apps/desktop/src/main.cjs`, and the connect page title.
 - `apps/mobile/capacitor.config.json` (`appName`, `appId`); in Xcode, also the display name and bundle identifier.
-- The `hearth://` deep-link scheme, in `apps/desktop/package.json` and `main.cjs`.
+- The `nerlo://` deep-link scheme, in `apps/desktop/package.json` and `main.cjs`.
 
-To change the icon, edit the SVGs in `apps/desktop/scripts/icons.mjs` and run `npm run icons -w @hearth/desktop`. That command regenerates the desktop and iOS icons.
+To change the icon, edit the SVGs in `apps/desktop/scripts/icons.mjs` and run `npm run icons -w @nerlo/desktop`. That command regenerates the desktop and iOS icons.

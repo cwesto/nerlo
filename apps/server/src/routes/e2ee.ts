@@ -4,7 +4,7 @@
 //    derived from their password, which the server never receives
 //  - channel_keys: each conversation's key, wrapped separately for every member's public key
 import type { FastifyInstance } from 'fastify';
-import type { PublicKeys } from '@hearth/shared';
+import type { PublicKeys } from '@nerlo/shared';
 import { all, one, run, now, tx } from '../db.ts';
 import { requireAuth } from '../auth.ts';
 import { assertCanRead, channelMemberIds, getChannelRow } from '../model.ts';

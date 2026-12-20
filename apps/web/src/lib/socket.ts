@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import type { ClientEvents, ServerEvents, Message } from '@hearth/shared';
+import type { ClientEvents, ServerEvents, Message } from '@nerlo/shared';
 import { get, set, upsertChannel, removeChannel, upsertMessages, upsertUsers, addMessage, deleteMessage, toast, displayName } from './store';
 import { invalidateOrg, loadLatest, refreshOrgs, reloadEmoji } from './actions';
 import { notifyForMessage, notifyReminder } from './notify';
@@ -14,7 +14,7 @@ export function connectSocket() {
   if (socket) return socket;
   const s: Socket<ServerEvents, ClientEvents> = io({ path: '/socket.io', withCredentials: true, transports: ['websocket', 'polling'] });
   socket = s;
-  (window as any).__hearthSocket = s;
+  (window as any).__nerloSocket = s;
   let wasConnected = false;
 
   s.on('connect', () => {

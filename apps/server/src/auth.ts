@@ -4,7 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { one, run, now } from './db.ts';
 import { config } from './config.ts';
 import { unauthorized, forbidden, notFound } from './errors.ts';
-import { ADMIN_PERMISSIONS, hasPermission, type AdminPermission, type Role } from '@hearth/shared';
+import { ADMIN_PERMISSIONS, hasPermission, type AdminPermission, type Role } from '@nerlo/shared';
 
 const scryptAsync = promisify(scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -24,7 +24,7 @@ export async function verifyPassword(pw: string, stored: string | null): Promise
   return timingSafeEqual(key, got);
 }
 
-export const SESSION_COOKIE = 'hearth_session';
+export const SESSION_COOKIE = 'nerlo_session';
 const SESSION_DAYS = 60;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 

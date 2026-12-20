@@ -11,17 +11,17 @@
 On the server (Ubuntu 22.04 or newer, x64 or arm64):
 
 ```sh
-git clone <this repo> hearth && cd hearth
+git clone <this repo> nerlo && cd nerlo
 sudo ./deploy/install.sh
 ```
 
 The installer:
 
 1. Installs Node.js 24 from NodeSource, if a recent enough Node isn't already present.
-2. Creates a `hearth` system user and the data folder `/var/lib/hearth`.
-3. Writes settings to `/etc/hearth/hearth.env`, only on the first run.
-4. Copies the app to `/opt/hearth`, installs dependencies and builds the web client.
-5. Installs and starts the `hearth` systemd service and the nightly backup timer, plus the `hearth-admin` command.
+2. Creates a `nerlo` system user and the data folder `/var/lib/nerlo`.
+3. Writes settings to `/etc/nerlo/nerlo.env`, only on the first run.
+4. Copies the app to `/opt/nerlo`, installs dependencies and builds the web client.
+5. Installs and starts the `nerlo` systemd service and the nightly backup timer, plus the `nerlo-admin` command.
 
 Then publish the desktop installers (see [desktop.md](desktop.md)) and open `http://<server-ip>:4000` in a browser.
 It shows the download page: install the app, connect it to `http://<server-ip>:4000` and create your account there.
@@ -29,21 +29,21 @@ The first account becomes the server admin, so create it straight away. Create y
 (top left) → **Invite people**. People who use an invite link wait for an admin to approve them under
 **Organization settings → Join requests**.
 
-Hearth is apps-only by default: browsers get the download page, not the chat. To allow the full app in a browser too,
-set `HEARTH_BROWSER_ACCESS=open` in `/etc/hearth/hearth.env` and restart. This is a choice about where people use
-Hearth, not a security barrier: anyone with an account could still reach the API from other software.
+Nerlo is apps-only by default: browsers get the download page, not the chat. To allow the full app in a browser too,
+set `NERLO_BROWSER_ACCESS=open` in `/etc/nerlo/nerlo.env` and restart. This is a choice about where people use
+Nerlo, not a security barrier: anyone with an account could still reach the API from other software.
 
-The server is closed by default: new accounts need an invite link (`HEARTH_SIGNUP=invite`), only server admins create
-organizations (`HEARTH_ORG_CREATION=admins`), and new organizations approve each person who joins with a link
-(`HEARTH_JOIN_APPROVAL=on`). See [hosting-your-own-server.md](hosting-your-own-server.md#step-9-bring-people-in).
+The server is closed by default: new accounts need an invite link (`NERLO_SIGNUP=invite`), only server admins create
+organizations (`NERLO_ORG_CREATION=admins`), and new organizations approve each person who joins with a link
+(`NERLO_JOIN_APPROVAL=on`). See [hosting-your-own-server.md](hosting-your-own-server.md#step-9-bring-people-in).
 
 ## Updating
 
 ```sh
-cd hearth && git pull && sudo ./deploy/install.sh
+cd nerlo && git pull && sudo ./deploy/install.sh
 ```
 
-Updates replace the code in `/opt/hearth` and restart the service. Your data and settings are left as they are.
+Updates replace the code in `/opt/nerlo` and restart the service. Your data and settings are left as they are.
 Database changes apply automatically on start.
 
 ## Reaching it from outside your home
@@ -57,7 +57,7 @@ and your home IP stays hidden. Cloudflare provides the HTTPS certificate.
 
 1. Add your domain to Cloudflare, if it isn't there already.
 2. In the Cloudflare dashboard, go to **Zero Trust → Networks → Tunnels → Create a tunnel**, choose
-   **Cloudflared**, and name it `hearth`. Cloudflare shows an install command with a token. Run it on the server:
+   **Cloudflared**, and name it `nerlo`. Cloudflare shows an install command with a token. Run it on the server:
 
    ```sh
    # Install cloudflared from Cloudflare's apt repository (the dashboard shows the current commands), then:
@@ -65,29 +65,29 @@ and your home IP stays hidden. Cloudflare provides the HTTPS certificate.
    ```
 
 3. Under **Public hostnames**, add `chat.example.com` → service type **HTTP**, URL **127.0.0.1:4000**.
-4. In `/etc/hearth/hearth.env`, set:
+4. In `/etc/nerlo/nerlo.env`, set:
 
    ```sh
-   HEARTH_PUBLIC_URL=https://chat.example.com
-   HEARTH_HOST=127.0.0.1                    # only reachable through the tunnel
-   HEARTH_CLIENT_IP_HEADER=cf-connecting-ip # real visitor IPs, for sign-in rate limits
-   HEARTH_MAX_UPLOAD_MB=100                 # Cloudflare rejects request bodies over 100 MB
+   NERLO_PUBLIC_URL=https://chat.example.com
+   NERLO_HOST=127.0.0.1                    # only reachable through the tunnel
+   NERLO_CLIENT_IP_HEADER=cf-connecting-ip # real visitor IPs, for sign-in rate limits
+   NERLO_MAX_UPLOAD_MB=100                 # Cloudflare rejects request bodies over 100 MB
    ```
 
-   Then run `sudo systemctl restart hearth`.
+   Then run `sudo systemctl restart nerlo`.
 
-If you'd rather manage the tunnel from the command line, use `cloudflared tunnel create hearth`,
-`cloudflared tunnel route dns hearth chat.example.com`, and the example config in `deploy/cloudflared.yml`.
+If you'd rather manage the tunnel from the command line, use `cloudflared tunnel create nerlo`,
+`cloudflared tunnel route dns nerlo chat.example.com`, and the example config in `deploy/cloudflared.yml`.
 
 **Cloudflare settings for the hostname:**
 
 - **WebSockets** must be on (Network → WebSockets). It's on by default. Live updates and huddles need it.
 - Turn **Rocket Loader** off (Speed → Optimization). It rewrites the app's scripts.
-- Don't add "Cache Everything" rules for the hostname. Hearth already sends the right cache headers:
+- Don't add "Cache Everything" rules for the hostname. Nerlo already sends the right cache headers:
   the app's static files are cached, while API responses and uploaded files are marked private and never cached.
 - **Always Use HTTPS** can be on.
 - Don't put **Cloudflare Access** in front of the whole hostname. The desktop and iOS apps can't complete its sign-in
-  page. Hearth has its own accounts and optional two-factor sign-in.
+  page. Nerlo has its own accounts and optional two-factor sign-in.
 - If the desktop or iOS app can't connect but the browser can, check **Security → Bots**: Bot Fight Mode can
   challenge app requests. Turn it off for this hostname, or add a skip rule.
 
@@ -108,7 +108,7 @@ sudo tailscale up
 sudo tailscale serve --bg 4000        # HTTPS at https://<machine>.<tailnet>.ts.net
 ```
 
-Set `HEARTH_PUBLIC_URL=https://<machine>.<tailnet>.ts.net` in `/etc/hearth/hearth.env` and restart.
+Set `NERLO_PUBLIC_URL=https://<machine>.<tailnet>.ts.net` in `/etc/nerlo/nerlo.env` and restart.
 Everyone installs Tailscale on their devices and joins your tailnet. Microphone access for huddles needs HTTPS,
 which `tailscale serve` provides.
 
@@ -125,8 +125,8 @@ which `tailscale serve` provides.
    sudo systemctl reload caddy
    ```
 
-4. In `/etc/hearth/hearth.env`, set `HEARTH_PUBLIC_URL=https://chat.example.com` and `HEARTH_HOST=127.0.0.1`, so that
-   port 4000 is only reachable through Caddy. Then run `sudo systemctl restart hearth`.
+4. In `/etc/nerlo/nerlo.env`, set `NERLO_PUBLIC_URL=https://chat.example.com` and `NERLO_HOST=127.0.0.1`, so that
+   port 4000 is only reachable through Caddy. Then run `sudo systemctl restart nerlo`.
 
 With a public URL, the GitHub integration can use webhooks for instant updates instead of polling.
 
@@ -140,12 +140,12 @@ The desktop apps allow both either way.
 
 Huddles are peer-to-peer. The default public STUN servers are enough when everyone is on the same network or
 on typical home connections. If some people can join but can't hear each other, which happens on strict
-corporate or mobile networks, run a TURN server such as `coturn` and add it to `HEARTH_ICE_SERVERS`. See
+corporate or mobile networks, run a TURN server such as `coturn` and add it to `NERLO_ICE_SERVERS`. See
 `.env.example` for the format.
 
 ## Backups
 
-Every night at about 03:30, the `hearth-backup.timer` writes a snapshot to `/var/lib/hearth/backups/` and keeps 14 of them. Each
+Every night at about 03:30, the `nerlo-backup.timer` writes a snapshot to `/var/lib/nerlo/backups/` and keeps 14 of them. Each
 snapshot contains the database, the uploads and the **secret key**.
 
 The secret key encrypts channel messages, files and GitHub tokens on disk, so anyone with a backup *and* its key can
@@ -153,25 +153,25 @@ read them. Without the key, a backup is useless, including to you. For copies th
 out and keep it in a password manager instead:
 
 ```sh
-sudo hearth-admin show-secret                              # copy this into your password manager, once
-sudo hearth-admin backup                                   # take one now (includes the key)
-sudo hearth-admin backup /mnt/nas/hearth 30 --no-key       # off-site copy without the key, keep 30
-systemctl list-timers hearth-backup.timer                  # next run
+sudo nerlo-admin show-secret                              # copy this into your password manager, once
+sudo nerlo-admin backup                                   # take one now (includes the key)
+sudo nerlo-admin backup /mnt/nas/nerlo 30 --no-key       # off-site copy without the key, keep 30
+systemctl list-timers nerlo-backup.timer                  # next run
 ```
 
-To restore a `--no-key` backup, put the saved key back in `/var/lib/hearth/secret.key` (one line, no quotes).
+To restore a `--no-key` backup, put the saved key back in `/var/lib/nerlo/secret.key` (one line, no quotes).
 End-to-end encrypted DMs in a backup can only be read by the people in them, whatever you have.
 
 ### Restoring
 
 ```sh
-sudo systemctl stop hearth
-sudo cp /var/lib/hearth/backups/hearth-<date>/hearth.db /var/lib/hearth/hearth.db
-sudo rm -f /var/lib/hearth/hearth.db-wal /var/lib/hearth/hearth.db-shm
-sudo rsync -a --delete /var/lib/hearth/backups/hearth-<date>/uploads/ /var/lib/hearth/uploads/
-sudo cp /var/lib/hearth/backups/hearth-<date>/secret.key /var/lib/hearth/secret.key   # or paste your saved key
-sudo chown -R hearth:hearth /var/lib/hearth
-sudo systemctl start hearth
+sudo systemctl stop nerlo
+sudo cp /var/lib/nerlo/backups/nerlo-<date>/nerlo.db /var/lib/nerlo/nerlo.db
+sudo rm -f /var/lib/nerlo/nerlo.db-wal /var/lib/nerlo/nerlo.db-shm
+sudo rsync -a --delete /var/lib/nerlo/backups/nerlo-<date>/uploads/ /var/lib/nerlo/uploads/
+sudo cp /var/lib/nerlo/backups/nerlo-<date>/secret.key /var/lib/nerlo/secret.key   # or paste your saved key
+sudo chown -R nerlo:nerlo /var/lib/nerlo
+sudo systemctl start nerlo
 ```
 
 ## Security
@@ -181,18 +181,18 @@ See [security.md](security.md) for how encryption, two-factor sign-in and accoun
 ## Everyday admin
 
 ```sh
-sudo hearth-admin users                        # list accounts
-sudo hearth-admin reset-password alice         # prints a new temporary password (see below)
-sudo hearth-admin disable-2fa alice            # lost their phone and recovery codes
-sudo hearth-admin make-admin alice             # server admin (user management, stats)
-sudo hearth-admin orgs                         # organizations and pending join requests
-sudo hearth-admin create-invite acme 3         # single-use invite link to the "acme" org, valid 3 days
-sudo hearth-admin make-owner alice acme        # recovery: make alice an owner of acme
-journalctl -u hearth -f                        # logs
-sudo systemctl restart hearth
+sudo nerlo-admin users                        # list accounts
+sudo nerlo-admin reset-password alice         # prints a new temporary password (see below)
+sudo nerlo-admin disable-2fa alice            # lost their phone and recovery codes
+sudo nerlo-admin make-admin alice             # server admin (user management, stats)
+sudo nerlo-admin orgs                         # organizations and pending join requests
+sudo nerlo-admin create-invite acme 3         # single-use invite link to the "acme" org, valid 3 days
+sudo nerlo-admin make-owner alice acme        # recovery: make alice an owner of acme
+journalctl -u nerlo -f                        # logs
+sudo systemctl restart nerlo
 ```
 
-Server admins can also manage accounts in the app under the user menu → **Hearth server admin**.
+Server admins can also manage accounts in the app under the user menu → **Nerlo server admin**.
 
 After a password reset, the person gets new encryption keys when they next sign in. Their end-to-end encrypted DMs
 from before the reset can't be opened anymore: nobody, including a server admin, can recover those without the old password.
@@ -200,9 +200,9 @@ from before the reset can't be opened anymore: nobody, including a server admin,
 ## Settings reference
 
 See `.env.example` in the repo. It lists every setting with an explanation. Edit
-`/etc/hearth/hearth.env` and restart the service to apply changes.
+`/etc/nerlo/nerlo.env` and restart the service to apply changes.
 
 ## Hosting the desktop apps' downloads and updates
 
-If you put desktop builds in `/var/lib/hearth/downloads/`, the server serves them at `/downloads/`, and the
+If you put desktop builds in `/var/lib/nerlo/downloads/`, the server serves them at `/downloads/`, and the
 desktop apps update themselves from there. See [desktop.md](desktop.md#automatic-updates).

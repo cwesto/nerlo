@@ -1,6 +1,6 @@
 // The GitHub bot answers questions using only GitHub data: no outside AI service.
 // It understands plain-language requests through keyword matching.
-import type { BotCard, Message } from '@hearth/shared';
+import type { BotCard, Message } from '@nerlo/shared';
 import { all } from '../db.ts';
 import { onMessage, postMessage } from '../messaging.ts';
 import { getChannelRow, type ChannelRow } from '../model.ts';

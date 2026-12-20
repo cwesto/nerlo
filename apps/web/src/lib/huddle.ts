@@ -2,7 +2,7 @@
 // The newest arrival sends offers to everyone already in the call, which avoids offer collisions.
 // Video can be added later by adding a video track to localStream and renegotiating.
 import { create } from 'zustand';
-import type { Huddle, IceServer, ID, RTCSignal } from '@hearth/shared';
+import type { Huddle, IceServer, ID, RTCSignal } from '@nerlo/shared';
 import { get as getStore, errorToast } from './store';
 
 interface HuddleState {
@@ -26,7 +26,7 @@ class HuddleManager {
   meter: { ctx: AudioContext; timer: ReturnType<typeof setInterval> } | null = null;
   speaking = false;
 
-  private sock() { return (window as any).__hearthSocket as import('socket.io-client').Socket | undefined; }
+  private sock() { return (window as any).__nerloSocket as import('socket.io-client').Socket | undefined; }
 
   async join(channelId: ID) {
     const cur = useHuddle.getState().channelId;

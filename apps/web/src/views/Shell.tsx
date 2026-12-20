@@ -16,8 +16,8 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { QuickSwitcher } from '../components/QuickSwitcher';
 import { Spinner } from '../components/ui';
 
-const LAST_ORG = 'hearth.lastOrg';
-const lastChannelKey = (orgId: number) => `hearth.lastChannel.${orgId}`;
+const LAST_ORG = 'nerlo.lastOrg';
+const lastChannelKey = (orgId: number) => `nerlo.lastChannel.${orgId}`;
 
 export function Shell() {
   const orgs = useStore((s) => s.orgs);
@@ -42,12 +42,12 @@ export function Shell() {
     if (!/\/c\/\d+/.test(loc) && (k === 'thread' || k === 'pins' || k === 'members')) set({ panel: null });
   }, [loc]);
   useEffect(() => {
-    // Deep links from the native shells (hearth://...).
-    const native = (window as any).hearthNative;
+    // Deep links from the native shells (nerlo://...).
+    const native = (window as any).nerloNative;
     native?.onNavigate?.((path: string) => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')); });
     const onModal = (e: Event) => { if ((e as CustomEvent).detail === 'settings') set({ modal: { kind: 'settings' } }); };
-    window.addEventListener('hearth:modal', onModal);
-    return () => window.removeEventListener('hearth:modal', onModal);
+    window.addEventListener('nerlo:modal', onModal);
+    return () => window.removeEventListener('nerlo:modal', onModal);
   }, []);
 
   if (loc === '/' || loc === '') {

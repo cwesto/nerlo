@@ -1,6 +1,6 @@
 // Encryption at rest. Message text, poll/forward metadata, attachment lists and TOTP secrets are stored
 // sealed with AES-256-GCM; uploaded files are encrypted on disk. Keys are derived from the server secret
-// (data/secret.key or HEARTH_SECRET), so a copied database or backup without that key is unreadable.
+// (data/secret.key or NERLO_SECRET), so a copied database or backup without that key is unreadable.
 //
 // End-to-end encrypted DMs are a separate layer: the server only ever sees their ciphertext.
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
@@ -11,8 +11,8 @@ import { Transform, type Readable } from 'node:stream';
 import { config } from './config.ts';
 
 const derive = (info: string) => Buffer.from(hkdfSync('sha256', Buffer.from(config.secret), Buffer.alloc(0), info, 32));
-const TEXT_KEY = derive('hearth-at-rest-text-v1');
-const FILE_KEY = derive('hearth-at-rest-file-v1');
+const TEXT_KEY = derive('nerlo-at-rest-text-v1');
+const FILE_KEY = derive('nerlo-at-rest-file-v1');
 const PREFIX = 'e1:';
 
 export function sealText(plain: string): string {

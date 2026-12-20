@@ -1,4 +1,4 @@
-import type { Channel, User } from '@hearth/shared';
+import type { Channel, User } from '@nerlo/shared';
 /** Message text without markup, for notifications and previews. */
 export function plainText(body: string, users: Record<number, User>, channels: Record<number, Channel>) {
   return body

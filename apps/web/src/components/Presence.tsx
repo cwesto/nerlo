@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Moon, Check } from 'lucide-react';
-import { inDnd } from '@hearth/shared';
+import { inDnd } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { set, useStore, errorToast } from '../lib/store';
 import { Menu } from './ui';

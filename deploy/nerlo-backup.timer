@@ -1,5 +1,5 @@
 [Unit]
-Description=Run the Hearth backup every night
+Description=Run the Nerlo backup every night
 
 [Timer]
 OnCalendar=*-*-* 03:30:00

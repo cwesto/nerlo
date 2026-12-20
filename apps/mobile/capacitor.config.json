@@ -1,6 +1,6 @@
 {
-  "appId": "net.hearth.app",
-  "appName": "Hearth",
+  "appId": "net.nerlo.app",
+  "appName": "Nerlo",
   "webDir": "www",
   "server": {
     "allowNavigation": ["*"],
@@ -9,7 +9,7 @@
   "ios": {
     "contentInset": "never",
     "limitsNavigationsToAppBoundDomains": false,
-    "appendUserAgent": "HearthMobile/0.1.0",
+    "appendUserAgent": "NerloMobile/0.1.0",
     "backgroundColor": "#161514"
   },
   "plugins": {

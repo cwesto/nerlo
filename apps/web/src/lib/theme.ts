@@ -1,4 +1,4 @@
-import type { Prefs } from '@hearth/shared';
+import type { Prefs } from '@nerlo/shared';
 
 export const THEMES: { id: Prefs['theme']; name: string; swatch: [string, string, string] }[] = [
   { id: 'system', name: 'Match system', swatch: ['#f7f6f3', '#1b1a19', '#d4d0c8'] },
@@ -61,6 +61,6 @@ export function applyPrefs(p: Prefs) {
   meta.name = 'theme-color';
   meta.content = getComputedStyle(root).getPropertyValue('--canvas').trim() || (isDark ? '#1b1a19' : '#f7f6f3');
   document.head.appendChild(meta);
-  try { localStorage.setItem('hearth.prefs', JSON.stringify(p)); } catch {}
-  (window as any).hearthNative?.setTheme?.(isDark ? 'dark' : 'light');
+  try { localStorage.setItem('nerlo.prefs', JSON.stringify(p)); } catch {}
+  (window as any).nerloNative?.setTheme?.(isDark ? 'dark' : 'light');
 }

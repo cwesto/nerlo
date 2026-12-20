@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, Hash, Lock, Users, ChevronLeft, Pencil, Trash2 } from 'lucide-react';
-import type { Channel, Group } from '@hearth/shared';
+import type { Channel, Group } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { set, useOrg, errorToast, upsertChannel, useStore } from '../lib/store';
 import { useGroups } from '../lib/queries';

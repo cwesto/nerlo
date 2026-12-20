@@ -53,8 +53,8 @@ export function QuickSwitcher() {
     };
     const onOpen = () => { setOpen(true); setQ(''); setIndex(0); };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('hearth:switcher', onOpen);
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('hearth:switcher', onOpen); };
+    window.addEventListener('nerlo:switcher', onOpen);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('nerlo:switcher', onOpen); };
   }, [org?.slug]);
 
   const items = useMemo<Item[]>(() => {

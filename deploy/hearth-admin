@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-# Runs a Hearth admin command as the service user with the server's settings.
-# Usage: sudo hearth-admin users | orgs | create-invite <org> [days] | make-owner <user> <org> | reset-password <user> [password] | disable-2fa <user> | make-admin <user> | remove-admin <user>
-#                          | backup [dir] [keep] [--no-key] | show-secret
-#                          | publish-downloads [release-dir]
-set -euo pipefail
-set -a; source /etc/hearth/hearth.env; set +a
-cd /opt/hearth
-exec sudo -E -u hearth /usr/bin/node --disable-warning=ExperimentalWarning apps/server/src/cli.ts "$@"

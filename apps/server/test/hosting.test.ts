@@ -6,14 +6,14 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-host-'));
-process.env.HEARTH_UNFURL = 'off';
-process.env.HEARTH_GITHUB_POLL_SECONDS = '0';
+process.env.NERLO_DATA_DIR = mkdtempSync(join(tmpdir(), 'nerlo-host-'));
+process.env.NERLO_UNFURL = 'off';
+process.env.NERLO_GITHUB_POLL_SECONDS = '0';
 process.env.NODE_ENV = 'test';
 // Spell out the defaults so a developer's .env can't change them.
-process.env.HEARTH_SIGNUP = 'invite';
-process.env.HEARTH_ORG_CREATION = 'admins';
-process.env.HEARTH_JOIN_APPROVAL = 'on';
+process.env.NERLO_SIGNUP = 'invite';
+process.env.NERLO_ORG_CREATION = 'admins';
+process.env.NERLO_JOIN_APPROVAL = 'on';
 
 const { buildApp } = await import('../src/index.ts');
 const app = await buildApp();

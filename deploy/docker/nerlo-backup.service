@@ -1,0 +1,10 @@
+[Unit]
+Description=Nerlo nightly backup
+After=docker.service
+
+[Service]
+Type=oneshot
+# The account that owns /srv/nerlo and is in the docker group. Change it before installing this unit.
+User=nerlo-deploy
+Environment=REPO=/srv/nerlo
+ExecStart=/srv/nerlo/deploy/docker/nerlo-admin backup

@@ -3,13 +3,13 @@
 import { connect, type ClientHttp2Session } from 'node:http2';
 import { createPrivateKey, sign, type KeyObject } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import type { Message } from '@hearth/shared';
+import type { Message } from '@nerlo/shared';
 import { all, one, run } from './db.ts';
 import { config } from './config.ts';
 import { isOnline } from './realtime.ts';
 import { onMessage } from './messaging.ts';
 import { parsePrefs, type ChannelRow } from './model.ts';
-import { inDnd } from '@hearth/shared';
+import { inDnd } from '@nerlo/shared';
 
 export { inDnd };
 

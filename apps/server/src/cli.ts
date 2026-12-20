@@ -1,4 +1,4 @@
-// Server admin commands. Run from the repo root: npm run admin -w @hearth/server -- <command>
+// Server admin commands. Run from the repo root: npm run admin -w @nerlo/server -- <command>
 import { all, one, run, db } from './db.ts';
 import { config } from './config.ts';
 import { backup } from 'node:sqlite';
@@ -70,14 +70,14 @@ switch (cmd) {
     const dir = resolve(arg ?? join(config.dataDir, 'backups'));
     const keep = Number(arg2 ?? 14);
     const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
-    const dest = join(dir, `hearth-${stamp}`);
+    const dest = join(dir, `nerlo-${stamp}`);
     mkdirSync(dest, { recursive: true });
-    await backup(db, join(dest, 'hearth.db'));
+    await backup(db, join(dest, 'nerlo.db'));
     if (existsSync(config.uploadsDir)) cpSync(config.uploadsDir, join(dest, 'uploads'), { recursive: true });
     // The secret key decrypts the stored messages and files. Leave it out (--no-key) for copies that leave
     // this machine, and keep the key somewhere else (a password manager).
     if (!flags.has('--no-key') && existsSync(join(config.dataDir, 'secret.key'))) cpSync(join(config.dataDir, 'secret.key'), join(dest, 'secret.key'));
-    const old = readdirSync(dir).filter((n) => n.startsWith('hearth-') && statSync(join(dir, n)).isDirectory()).sort().reverse().slice(keep);
+    const old = readdirSync(dir).filter((n) => n.startsWith('nerlo-') && statSync(join(dir, n)).isDirectory()).sort().reverse().slice(keep);
     for (const n of old) rmSync(join(dir, n), { recursive: true, force: true });
     console.log(`Backed up to ${dest}${flags.has('--no-key') ? ' without the secret key' : ''}${old.length ? ` (removed ${old.length} old)` : ''}`);
     break;

@@ -1,0 +1,11 @@
+[Unit]
+Description=Nerlo nightly backup
+
+[Service]
+Type=oneshot
+User=nerlo
+Group=nerlo
+WorkingDirectory=/opt/nerlo
+EnvironmentFile=/etc/nerlo/nerlo.env
+Environment=NERLO_GITHUB_POLL_SECONDS=0
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning apps/server/src/cli.ts backup

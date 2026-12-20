@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { slugify } from '@hearth/shared';
+import { slugify } from '@nerlo/shared';
 import { all, one, run, now, tx } from '../db.ts';
 import { requireAuth, requireOrg, can } from '../auth.ts';
 import { serializeChannel, serializeGroup, type ChannelRow } from '../model.ts';

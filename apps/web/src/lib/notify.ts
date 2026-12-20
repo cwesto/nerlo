@@ -1,5 +1,5 @@
-import type { Message, SavedItem } from '@hearth/shared';
-import { BRAND, inDnd } from '@hearth/shared';
+import type { Message, SavedItem } from '@nerlo/shared';
+import { BRAND, inDnd } from '@nerlo/shared';
 import { decrypted } from './e2ee';
 import { get, displayName, toast } from './store';
 import { plainText } from './plain';
@@ -47,7 +47,7 @@ export async function notifyForMessage(raw: Message) {
     || (m.attachments.some((a) => a.voice) ? 'Sent a voice message' : m.attachments.length ? `Shared ${m.attachments.length} file${m.attachments.length > 1 ? 's' : ''}` : '')
     || (m.poll ? `Poll: ${m.poll.question}` : m.forward ? 'Forwarded a message' : m.e2ee ? 'Encrypted message' : m.card?.title ?? '');
   if (me.prefs.sounds) chime();
-  const native = (window as any).hearthNative;
+  const native = (window as any).nerloNative;
   const url = `/o/${org?.slug ?? ''}/c/${c.id}${m.parentId ? `?thread=${m.parentId}` : ''}`;
   if (native?.notify) { native.notify({ title, body, url }); return; }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
@@ -66,7 +66,7 @@ export function updateBadge() {
   }
   const org = s.orgs.find((o) => o.id === s.orgId);
   document.title = `${mentions ? `(${mentions}) ` : unread ? '• ' : ''}${org ? `${org.name} · ` : ''}${BRAND.name}`;
-  const native = (window as any).hearthNative;
+  const native = (window as any).nerloNative;
   native?.setBadge?.(mentions);
   setMobileBadge(mentions);
   (navigator as any).setAppBadge?.(mentions || undefined)?.catch?.(() => {});
@@ -81,7 +81,7 @@ export async function notifyReminder(item: SavedItem) {
   const url = `/o/${org?.slug ?? ''}/c/${m.channelId}?${m.parentId ? `thread=${m.parentId}&` : ''}msg=${m.id}`;
   if (s.me?.prefs.sounds) chime();
   toast(`Reminder: ${text}`);
-  const native = (window as any).hearthNative;
+  const native = (window as any).nerloNative;
   if (native?.notify) { native.notify({ title: 'Reminder', body: text, url }); return; }
   if ('Notification' in window && Notification.permission === 'granted') {
     const n = new Notification('Reminder', { body: text, tag: `r${m.id}`, icon: '/icon.svg' });

@@ -1,5 +1,5 @@
 // Turns GitHub webhook payloads (and Events API payloads, which share most fields) into chat cards.
-import type { BotCard, GithubEvent } from '@hearth/shared';
+import type { BotCard, GithubEvent } from '@nerlo/shared';
 
 export interface Notice { key: string; event: GithubEvent; body: string; card: BotCard }
 

@@ -1,10 +1,10 @@
 // Row -> API object conversion and common queries.
 import { all, one, now } from './db.ts';
-import type { User, Me, Channel, Message, Reaction, Org, Group, Prefs, Role, Poll, Forwarded, SystemEvent, Attachment } from '@hearth/shared';
+import type { User, Me, Channel, Message, Reaction, Org, Group, Prefs, Role, Poll, Forwarded, SystemEvent, Attachment } from '@nerlo/shared';
 import { openJson, openText } from './seal.ts';
-import { DEFAULT_PREFS } from '@hearth/shared';
+import { DEFAULT_PREFS } from '@nerlo/shared';
 import { forbidden, notFound } from './errors.ts';
-import { ADMIN_PERMISSIONS } from '@hearth/shared';
+import { ADMIN_PERMISSIONS } from '@nerlo/shared';
 import { can, parsePermissions } from './auth.ts';
 
 // Expects the users table aliased as `u`.

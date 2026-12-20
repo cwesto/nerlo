@@ -4,19 +4,19 @@ import { mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-process.env.HEARTH_DATA_DIR = mkdtempSync(join(tmpdir(), 'hearth-feat-'));
+process.env.NERLO_DATA_DIR = mkdtempSync(join(tmpdir(), 'nerlo-feat-'));
 // These suites cover other features on an open server; test/hosting.test.ts covers the closed defaults.
-process.env.HEARTH_SIGNUP = 'open';
-process.env.HEARTH_ORG_CREATION = 'anyone';
-process.env.HEARTH_JOIN_APPROVAL = 'off';
-process.env.HEARTH_UNFURL = 'off';
-process.env.HEARTH_GITHUB_POLL_SECONDS = '0';
+process.env.NERLO_SIGNUP = 'open';
+process.env.NERLO_ORG_CREATION = 'anyone';
+process.env.NERLO_JOIN_APPROVAL = 'off';
+process.env.NERLO_UNFURL = 'off';
+process.env.NERLO_GITHUB_POLL_SECONDS = '0';
 process.env.NODE_ENV = 'test';
 
 const { buildApp } = await import('../src/index.ts');
 const { runJobs } = await import('../src/jobs.ts');
 const { inDnd } = await import('../src/push.ts');
-const { DEFAULT_PREFS } = await import('@hearth/shared');
+const { DEFAULT_PREFS } = await import('@nerlo/shared');
 const app = await buildApp();
 before(async () => { await app.ready(); });
 
@@ -96,7 +96,7 @@ test('disappearing messages expire and announce the change', async () => {
     payload: '--X\r\nContent-Disposition: form-data; name="file"; filename="a.txt"\r\nContent-Type: text/plain\r\n\r\nbye\r\n--X--\r\n',
   });
   const file = JSON.parse(up.body);
-  const fileDir = join(process.env.HEARTH_DATA_DIR!, 'uploads', file.url.split('/')[2]);
+  const fileDir = join(process.env.NERLO_DATA_DIR!, 'uploads', file.url.split('/')[2]);
   const m = await call('POST', `/api/channels/${dm}/messages`, b.token, { body: 'self-destructing', attachments: [{ id: file.id }] });
   assert.ok(m.body.expiresAt > Date.now());
   assert.ok(existsSync(fileDir));

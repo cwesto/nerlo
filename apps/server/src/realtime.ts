@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import type { Server as HttpServer } from 'node:http';
-import type { ServerEvents, ClientEvents, Huddle, ID } from '@hearth/shared';
+import type { ServerEvents, ClientEvents, Huddle, ID } from '@nerlo/shared';
 import { tokenFromRequest, userForToken } from './auth.ts';
 import { all, one } from './db.ts';
 import { assertCanRead, getChannelRow } from './model.ts';

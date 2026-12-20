@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Timer, Check } from 'lucide-react';
-import type { Channel } from '@hearth/shared';
+import type { Channel } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { errorToast } from '../lib/store';
 import { IconButton, Menu } from './ui';

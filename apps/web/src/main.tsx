@@ -8,7 +8,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
 
-const native = (window as any).hearthNative;
+const native = (window as any).nerloNative;
 if (native?.platform) document.documentElement.dataset.native = native.platform;
 
 createRoot(document.getElementById('root')!).render(

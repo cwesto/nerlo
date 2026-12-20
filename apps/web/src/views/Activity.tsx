@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { AtSign, ChevronLeft } from 'lucide-react';
-import type { Message } from '@hearth/shared';
+import type { Message } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { useOrg, useStore, upsertMessages, displayName } from '../lib/store';
 import { relative } from '../lib/time';

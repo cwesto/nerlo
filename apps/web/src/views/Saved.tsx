@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Bookmark, Clock, ChevronLeft, Send, Trash2, CalendarClock, AlertCircle, Lock } from 'lucide-react';
-import type { Message, ScheduledMessage, SavedItem } from '@hearth/shared';
+import type { Message, ScheduledMessage, SavedItem } from '@nerlo/shared';
 import { api } from '../lib/api';
 import { useOrg, useStore, upsertMessages, displayName, errorToast, toast, set } from '../lib/store';
 import { useSaved, useScheduled } from '../lib/queries';

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Installs or updates Hearth on Ubuntu Server (22.04 or newer) as a systemd service.
+# Installs or updates Nerlo on Ubuntu Server (22.04 or newer) as a systemd service.
 #
-#   git clone <your repo> hearth && cd hearth && sudo ./deploy/install.sh
+#   git clone <your repo> nerlo && cd nerlo && sudo ./deploy/install.sh
 #
 # Run it again after pulling new code to update. Your data is never touched by updates.
-#   Code:     /opt/hearth
-#   Data:     /var/lib/hearth   (database, uploads, secret key, backups)
-#   Settings: /etc/hearth/hearth.env
+#   Code:     /opt/nerlo
+#   Data:     /var/lib/nerlo   (database, uploads, secret key, backups)
+#   Settings: /etc/nerlo/nerlo.env
 set -euo pipefail
 
-APP_DIR=/opt/hearth
-DATA_DIR=/var/lib/hearth
-ENV_FILE=/etc/hearth/hearth.env
+APP_DIR=/opt/nerlo
+DATA_DIR=/var/lib/nerlo
+ENV_FILE=/etc/nerlo/nerlo.env
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NODE_MAJOR=24
 
@@ -35,20 +35,20 @@ command -v rsync >/dev/null || apt-get install -y -qq rsync
 echo "Node $(node -v)"
 
 # ---- user and folders ----
-if ! id hearth >/dev/null 2>&1; then
-  say "Creating the 'hearth' system user"
-  useradd --system --home "$DATA_DIR" --shell /usr/sbin/nologin hearth
+if ! id nerlo >/dev/null 2>&1; then
+  say "Creating the 'nerlo' system user"
+  useradd --system --home "$DATA_DIR" --shell /usr/sbin/nologin nerlo
 fi
-install -d -o hearth -g hearth -m 750 "$DATA_DIR"
-install -d -m 755 /etc/hearth
+install -d -o nerlo -g nerlo -m 750 "$DATA_DIR"
+install -d -m 755 /etc/nerlo
 
 # ---- settings ----
 if [[ ! -f $ENV_FILE ]]; then
   say "Writing default settings to $ENV_FILE"
   cp "$SRC_DIR/.env.example" "$ENV_FILE"
-  sed -i "s|^# HEARTH_DATA_DIR=.*|HEARTH_DATA_DIR=$DATA_DIR|" "$ENV_FILE"
-  grep -q '^HEARTH_DATA_DIR=' "$ENV_FILE" || echo "HEARTH_DATA_DIR=$DATA_DIR" >> "$ENV_FILE"
-  chown root:hearth "$ENV_FILE"; chmod 640 "$ENV_FILE"
+  sed -i "s|^# NERLO_DATA_DIR=.*|NERLO_DATA_DIR=$DATA_DIR|" "$ENV_FILE"
+  grep -q '^NERLO_DATA_DIR=' "$ENV_FILE" || echo "NERLO_DATA_DIR=$DATA_DIR" >> "$ENV_FILE"
+  chown root:nerlo "$ENV_FILE"; chmod 640 "$ENV_FILE"
   fresh=1
 fi
 
@@ -61,28 +61,28 @@ rsync -a --delete \
   "$SRC_DIR/" "$APP_DIR/"
 cd "$APP_DIR"
 say "Installing dependencies and building the web app"
-npm ci --no-audit --no-fund --include-workspace-root -w @hearth/shared -w @hearth/server -w @hearth/web
+npm ci --no-audit --no-fund --include-workspace-root -w @nerlo/shared -w @nerlo/server -w @nerlo/web
 npm run build
-npm prune --omit=dev --no-audit --no-fund --include-workspace-root -w @hearth/shared -w @hearth/server -w @hearth/web >/dev/null 2>&1 || true
+npm prune --omit=dev --no-audit --no-fund --include-workspace-root -w @nerlo/shared -w @nerlo/server -w @nerlo/web >/dev/null 2>&1 || true
 chown -R root:root "$APP_DIR"
 
 # ---- services ----
 say "Installing systemd services"
-install -m 644 deploy/hearth.service /etc/systemd/system/hearth.service
-install -m 644 deploy/hearth-backup.service /etc/systemd/system/hearth-backup.service
-install -m 644 deploy/hearth-backup.timer /etc/systemd/system/hearth-backup.timer
-install -m 755 deploy/hearth-admin /usr/local/bin/hearth-admin
+install -m 644 deploy/nerlo.service /etc/systemd/system/nerlo.service
+install -m 644 deploy/nerlo-backup.service /etc/systemd/system/nerlo-backup.service
+install -m 644 deploy/nerlo-backup.timer /etc/systemd/system/nerlo-backup.timer
+install -m 755 deploy/nerlo-admin /usr/local/bin/nerlo-admin
 systemctl daemon-reload
-systemctl enable --now hearth-backup.timer >/dev/null
-systemctl enable hearth >/dev/null
-systemctl restart hearth
+systemctl enable --now nerlo-backup.timer >/dev/null
+systemctl enable nerlo >/dev/null
+systemctl restart nerlo
 
 sleep 2
-port=$(grep -E '^HEARTH_PORT=' "$ENV_FILE" | cut -d= -f2); port=${port:-4000}
+port=$(grep -E '^NERLO_PORT=' "$ENV_FILE" | cut -d= -f2); port=${port:-4000}
 if curl -fsS "http://127.0.0.1:${port}/api/health" >/dev/null; then
-  say "Hearth is running on port ${port}"
+  say "Nerlo is running on port ${port}"
 else
-  echo "Hearth didn't answer yet. Check: journalctl -u hearth -n 50"
+  echo "Nerlo didn't answer yet. Check: journalctl -u nerlo -n 50"
 fi
 
 ip=$(hostname -I 2>/dev/null | awk '{print $1}')
@@ -92,11 +92,11 @@ cat <<MSG
   Sign-up is invite-only and new members need admin approval by default.
   Full walkthrough: docs/hosting-your-own-server.md
 
-  Settings:   sudo nano $ENV_FILE   then   sudo systemctl restart hearth
-  Logs:       journalctl -u hearth -f
-  Admin:      sudo hearth-admin users | orgs | create-invite <org> | reset-password <user> | make-admin <user> | backup
+  Settings:   sudo nano $ENV_FILE   then   sudo systemctl restart nerlo
+  Logs:       journalctl -u nerlo -f
+  Admin:      sudo nerlo-admin users | orgs | create-invite <org> | reset-password <user> | make-admin <user> | backup
   Backups:    nightly to $DATA_DIR/backups (14 kept)
   HTTPS:      Caddy, Cloudflare Tunnel or Tailscale: docs/hosting-your-own-server.md#step-6-turn-on-https
 MSG
-[[ ${fresh:-0} == 1 ]] && echo "  Tip: set HEARTH_PUBLIC_URL in $ENV_FILE once you have a domain or Tailscale name."
+[[ ${fresh:-0} == 1 ]] && echo "  Tip: set NERLO_PUBLIC_URL in $ENV_FILE once you have a domain or Tailscale name."
 exit 0

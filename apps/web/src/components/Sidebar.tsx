@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ChevronDown, Hash, Lock, Search, SquarePen, AtSign, Bookmark, Users, Settings, Bell, BellOff, Check, LogOut, Keyboard, Shield, Server, UserPlus, Building2, LogIn, Headphones, Compass, Moon, Mail, Download } from 'lucide-react';
-import { BRAND, hasPermission, isOrgAdmin, type Channel, type Message } from '@hearth/shared';
+import { BRAND, hasPermission, isOrgAdmin, type Channel, type Message } from '@nerlo/shared';
 import { set, useStore, useOrg, displayName } from '../lib/store';
 import { useGroups, useSaved, useServerConfig } from '../lib/queries';
 import { logout } from '../lib/actions';
@@ -22,7 +22,7 @@ export function channelLabel(c: Channel, meId: number, users: Record<number, any
 }
 
 type Filter = 'all' | 'unread' | 'channels' | 'people';
-const FILTER_KEY = 'hearth.inboxFilter';
+const FILTER_KEY = 'nerlo.inboxFilter';
 
 export function Sidebar() {
   const org = useOrg();
@@ -53,7 +53,7 @@ export function Sidebar() {
   if (!org) return null;
   const activeId = Number(loc.match(/\/c\/(\d+)/)?.[1]);
   const isAdmin = isOrgAdmin(org);
-  // On a server run by one organization, only its server admin starts new organizations (HEARTH_ORG_CREATION).
+  // On a server run by one organization, only its server admin starts new organizations (NERLO_ORG_CREATION).
   const canCreateOrg = me.isAdmin || cfg?.orgCreation === 'anyone';
   const otherUnread = orgs.some((o) => o.id !== org.id && Object.values(allChannels).some((c) => c.orgId === o.id && c.unread && !c.muted));
   const pickFilter = (f: Filter) => { setFilter(f); localStorage.setItem(FILTER_KEY, f); };
@@ -87,7 +87,7 @@ export function Sidebar() {
         <IconButton label="New conversation" className="inbox-new" onClick={(e) => setNewMenu(e.currentTarget)}><SquarePen size={18} /></IconButton>
       </header>
 
-      <button className="inbox-search" onClick={() => window.dispatchEvent(new CustomEvent('hearth:switcher'))}>
+      <button className="inbox-search" onClick={() => window.dispatchEvent(new CustomEvent('nerlo:switcher'))}>
         <Search size={16} /><span>Search or jump to…</span><kbd>{mod}K</kbd>
       </button>
 
@@ -146,7 +146,7 @@ export function Sidebar() {
         { label: 'Get the apps', icon: <Download size={15} />, onClick: () => navigate(`/o/${org.slug}/downloads`) },
         ...(me.isAdmin ? [{ label: `${BRAND.name} server admin`, icon: <Shield size={15} />, onClick: () => set({ modal: { kind: 'admin' } }) }] : []),
         { divider: true },
-        ...((window as any).hearthNative?.changeServer ? [{ label: 'Change server…', icon: <Server size={15} />, onClick: () => (window as any).hearthNative.changeServer() }]
+        ...((window as any).nerloNative?.changeServer ? [{ label: 'Change server…', icon: <Server size={15} />, onClick: () => (window as any).nerloNative.changeServer() }]
           : isNativeMobile() ? [{ label: 'Change server…', icon: <Server size={15} />, onClick: changeServerMobile }] : []),
         { label: 'Sign out', icon: <LogOut size={15} />, onClick: logout },
       ]} />}

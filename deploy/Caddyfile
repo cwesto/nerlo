@@ -1,9 +1,9 @@
-# HTTPS in front of Hearth with Caddy (automatic Let's Encrypt certificates).
+# HTTPS in front of Nerlo with Caddy (automatic Let's Encrypt certificates).
 #   sudo apt install caddy
 #   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile   (replace chat.example.com with your domain)
 #   sudo systemctl reload caddy
 # Point your domain's DNS at your home IP and forward ports 80 and 443 to this server.
-# Then set HEARTH_PUBLIC_URL=https://chat.example.com and HEARTH_HOST=127.0.0.1 in /etc/hearth/hearth.env.
+# Then set NERLO_PUBLIC_URL=https://chat.example.com and NERLO_HOST=127.0.0.1 in /etc/nerlo/nerlo.env.
 
 chat.example.com {
 	encode zstd gzip

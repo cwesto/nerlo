@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
-import { DEFAULT_PREFS } from '@hearth/shared';
+import { DEFAULT_PREFS } from '@nerlo/shared';
 import { all, one, run, now, tx } from '../db.ts';
 import { requireAuth, hashPassword, verifyPassword, createSession, setSessionCookie } from '../auth.ts';
 import { getMe, getUser, toUser, orgFor, USER_COLS } from '../model.ts';
-import { BRAND } from '@hearth/shared';
+import { BRAND } from '@nerlo/shared';
 import { deriveAuthKey, KDF_ITERS, newKdfSalt } from '../kdf.ts';
 import { newRecoveryCodes, hashRecoveryCode, newTotpSecret, otpauthUri, verifyTotp } from '../totp.ts';
 import { checkSecondFactor, disableTwoFactor, recoveryCodesLeft } from '../twofactor.ts';

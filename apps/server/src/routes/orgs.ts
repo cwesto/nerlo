@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { randomBytes } from 'node:crypto';
-import { slugify, ADMIN_PERMISSIONS, DEFAULT_ADMIN_PERMISSIONS, type AdminPermission, type JoinRequest } from '@hearth/shared';
+import { slugify, ADMIN_PERMISSIONS, DEFAULT_ADMIN_PERMISSIONS, type AdminPermission, type JoinRequest } from '@nerlo/shared';
 import { all, one, run, now, tx } from '../db.ts';
 import { requireAuth, requireOrg, requirePermission, membership, parsePermissions } from '../auth.ts';
 import { orgUsers, orgFor, getUser, toUser, USER_COLS } from '../model.ts';

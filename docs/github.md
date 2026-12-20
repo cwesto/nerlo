@@ -10,15 +10,15 @@ into channels, and answers questions about them. It uses only the GitHub API, wi
    - **Repository access:** the repos you want, or all of them.
    - **Permissions (read-only):** Contents, Metadata, Pull requests, Issues, Actions, Commit statuses.
    - Add **Webhooks: read and write** if you want instant updates (see below).
-2. In Hearth, open **Organization settings → GitHub**, paste the token and click **Connect**. The token is stored encrypted.
+2. In Nerlo, open **Organization settings → GitHub**, paste the token and click **Connect**. The token is stored encrypted.
 3. Under **Channel subscriptions**, choose a repo, a channel and which events to post: pull requests, issues, pushes, releases,
    CI runs, reviews and comments.
 
 ## How updates arrive
 
-- **Webhooks (instant).** When the server has a public `HEARTH_PUBLIC_URL` and the token can manage webhooks, Hearth
+- **Webhooks (instant).** When the server has a public `NERLO_PUBLIC_URL` and the token can manage webhooks, Nerlo
   registers a webhook on each subscribed repo automatically and verifies every delivery with a secret.
-- **Polling (works anywhere).** Otherwise, Hearth checks each subscribed repo every 90 seconds (`HEARTH_GITHUB_POLL_SECONDS`).
+- **Polling (works anywhere).** Otherwise, Nerlo checks each subscribed repo every 90 seconds (`NERLO_GITHUB_POLL_SECONDS`).
   This works on a LAN or Tailscale setup where GitHub can't reach your server.
 
 Noise is filtered out: label changes, tag pushes and CI runs still in progress aren't posted. CI posts appear when a run finishes.

@@ -2,7 +2,7 @@
 // The same folders hold electron-builder's update feeds, so publishing a release updates installed apps too.
 import { cpSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Download } from '@hearth/shared';
+import type { Download } from '@nerlo/shared';
 import { config } from './config.ts';
 
 export const PLATFORMS = ['darwin', 'linux', 'win32'] as const;

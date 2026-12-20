@@ -1,14 +1,14 @@
-// Exposes a small, safe bridge to the web app as window.hearthNative.
+// Exposes a small, safe bridge to the web app as window.nerloNative.
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('hearthNative', {
+contextBridge.exposeInMainWorld('nerloNative', {
   platform: process.platform,
   notify: (n) => ipcRenderer.send('notify', { title: n.title, body: n.body, url: n.url }),
   setBadge: (count) => ipcRenderer.send('badge', count, process.platform === 'win32' && count ? badgePng(count) : null),
   setTheme: (mode) => ipcRenderer.send('theme', mode),
   onNavigate: (cb) => {
     ipcRenderer.on('navigate', (_e, path) => cb(path));
-    ipcRenderer.on('navigate-modal', (_e, modal) => window.dispatchEvent(new CustomEvent('hearth:modal', { detail: modal })));
+    ipcRenderer.on('navigate-modal', (_e, modal) => window.dispatchEvent(new CustomEvent('nerlo:modal', { detail: modal })));
   },
   changeServer: () => ipcRenderer.invoke('change-server'),
   connect: (url) => ipcRenderer.invoke('connect', url),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Hearth</title>
+<title>Nerlo</title>
 <style>
   :root { color-scheme: light dark; --bg: #f5f4f0; --card: #fff; --text: #1f1c19; --muted: #8b847c; --line: rgba(41,37,33,.14); --accent: #c2410c; }
   @media (prefers-color-scheme: dark) { :root { --bg: #161514; --card: #232220; --text: #ece9e4; --muted: #847e76; --line: rgba(255,250,240,.12); --accent: #fb8a4c; } }
@@ -29,18 +29,18 @@
   <div class="busy">Connecting…</div>
   <form class="card" id="f">
     <div class="brand">
-      <svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1c1917"/><path d="M32 13c3 8 12 12 12 23a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-1-7 0-12 2-17z" fill="#f97316"/><path d="M32 33c2 3 5 5 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z" fill="#fed7aa"/></svg>
-      Hearth
+      <svg width="32" height="32" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1c1917"/><path d="M23 44V20L41 44V20" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="41" cy="20" r="3.5" fill="#fed7aa"/></svg>
+      Nerlo
     </div>
     <h1>Connect to your server</h1>
-    <p>Enter the address of your team’s Hearth server.</p>
+    <p>Enter the address of your team’s Nerlo server.</p>
     <label for="url">Server address</label>
     <input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="chat.example.com" />
     <button id="go" type="submit">Connect</button>
     <div class="error" id="err"></div>
   </form>
 <script>
-  const KEY = 'hearth.serverUrl';
+  const KEY = 'nerlo.serverUrl';
   const params = new URLSearchParams(location.search);
   const saved = localStorage.getItem(KEY);
   const input = document.getElementById('url');
@@ -74,7 +74,7 @@
     const url = normalize(input.value);
     if (!url) return;
     btn.disabled = true; btn.textContent = 'Connecting…'; err.textContent = '';
-    if (!(await connect(url))) { err.textContent = `Couldn't find a Hearth server at ${url}.`; btn.disabled = false; btn.textContent = 'Connect'; }
+    if (!(await connect(url))) { err.textContent = `Couldn't find a Nerlo server at ${url}.`; btn.disabled = false; btn.textContent = 'Connect'; }
   });
 </script>
 </body>

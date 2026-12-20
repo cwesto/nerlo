@@ -2,8 +2,8 @@
 import { spawn } from 'node:child_process';
 
 const procs = [
-  ['server', 'npm', ['run', 'dev', '-w', '@hearth/server'], '\x1b[33m'],
-  ['web', 'npm', ['run', 'dev', '-w', '@hearth/web', '--', '--clearScreen', 'false'], '\x1b[36m'],
+  ['server', 'npm', ['run', 'dev', '-w', '@nerlo/server'], '\x1b[33m'],
+  ['web', 'npm', ['run', 'dev', '-w', '@nerlo/web', '--', '--clearScreen', 'false'], '\x1b[36m'],
 ];
 const children = procs.map(([name, cmd, args, color]) => {
   const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });

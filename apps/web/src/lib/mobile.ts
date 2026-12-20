@@ -2,7 +2,7 @@
 // in a normal browser none of this runs.
 import { api } from './api';
 
-const TOKEN_KEY = 'hearth.pushToken';
+const TOKEN_KEY = 'nerlo.pushToken';
 
 function cap(): any {
   const c = (window as any).Capacitor;

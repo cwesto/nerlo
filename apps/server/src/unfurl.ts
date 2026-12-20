@@ -1,7 +1,7 @@
 // Link previews. Fetches Open Graph tags for the first few links in a message.
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
-import { URL_RE, type Embed } from '@hearth/shared';
+import { URL_RE, type Embed } from '@nerlo/shared';
 import { run } from './db.ts';
 import { config } from './config.ts';
 
@@ -50,7 +50,7 @@ export async function fetchEmbed(raw: string): Promise<Embed | null> {
     for (let hop = 0; url && hop < 4; hop++) {
       const res = await fetch(url, {
         redirect: 'manual', signal: AbortSignal.timeout(5000),
-        headers: { 'user-agent': 'Mozilla/5.0 (compatible; HearthBot/1.0; link preview)', accept: 'text/html' },
+        headers: { 'user-agent': 'Mozilla/5.0 (compatible; NerloBot/1.0; link preview)', accept: 'text/html' },
       });
       if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
         url = await safeUrl(new URL(res.headers.get('location')!, url).toString());

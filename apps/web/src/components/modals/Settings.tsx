@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { User, Palette, Bell, KeyRound, Check, Monitor, Shield } from 'lucide-react';
 import { SecurityTab } from '../Security';
-import { DEFAULT_PREFS, type Prefs } from '@hearth/shared';
+import { DEFAULT_PREFS, type Prefs } from '@nerlo/shared';
 import { api } from '../../lib/api';
 import { set, useStore, usePrefs, errorToast, toast } from '../../lib/store';
 import { updatePrefs } from '../../lib/actions';
@@ -185,7 +185,7 @@ function AppearanceTab() {
 function NotificationsTab() {
   const p = usePrefs();
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'denied');
-  const native = !!(window as any).hearthNative;
+  const native = !!(window as any).nerloNative;
   return (
     <div className="stack-lg">
       <section>
@@ -245,7 +245,7 @@ function AccountTab() {
   useEffect(() => { load(); }, []);
   const device = (ua: string) => {
     const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /Linux/.test(ua) ? 'Linux' : 'Unknown';
-    const app = /Electron|HearthDesktop/.test(ua) ? 'Desktop app' : /HearthMobile/.test(ua) ? 'Mobile app' : /Firefox/.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+    const app = /Electron|NerloDesktop/.test(ua) ? 'Desktop app' : /NerloMobile/.test(ua) ? 'Mobile app' : /Firefox/.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
     return `${app} on ${os}`;
   };
   return (

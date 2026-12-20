@@ -1,4 +1,4 @@
-import type { Org } from '@hearth/shared';
+import type { Org } from '@nerlo/shared';
 
 export function OrgBadge({ org, size = 40 }: { org: Pick<Org, 'name' | 'color' | 'iconUrl'>; size?: number }) {
   return (
