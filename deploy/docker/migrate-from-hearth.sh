@@ -27,7 +27,12 @@ has_systemd() { command -v systemctl >/dev/null 2>&1 && [[ -d $UNITS ]]; }
 
 # ---------- checks (nothing changes until they pass) ----------
 [[ $EUID -eq 0 ]] || die "Run it with sudo: it installs systemd units and the nerlo-admin command."
-docker volume inspect "$OLD_VOL" >/dev/null 2>&1 || die "There's no $OLD_VOL volume, so there's nothing to migrate."
+if ! docker volume inspect "$OLD_VOL" >/dev/null 2>&1; then
+  if [[ -n "$(docker ps -q --filter label=com.docker.compose.project=nerlo)" ]]; then
+    echo "This server already runs Nerlo and has no $OLD_VOL volume: the migration is done. Nothing to do."; exit 0
+  fi
+  die "There's no $OLD_VOL volume, so there's nothing to migrate."
+fi
 [[ -f $DIR/nerlo.env || -f $DIR/hearth.env ]] || die "Neither $DIR/hearth.env nor nerlo.env exists."
 OLD=($(docker ps -aq --filter "label=com.docker.compose.project=$OLD_PROJECT"))   # container ids: no spaces
 
