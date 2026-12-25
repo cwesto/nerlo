@@ -12,6 +12,7 @@
     "dev": "electron .",
     "icons": "node scripts/icons.mjs",
     "dist:mac": "electron-builder --mac --publish never",
+    "release:mac": "node scripts/release-mac.mjs",
     "dist:linux": "electron-builder --linux --publish never",
     "dist:win": "electron-builder --win --publish never"
   },

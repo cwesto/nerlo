@@ -38,22 +38,25 @@ Notes:
 
 ### Signing and notarizing for macOS (Apple developer account)
 
-Unsigned Mac builds run only after right-click → Open, and macOS warns about them. To ship builds that open normally:
+Unsigned Mac builds run only after right-click → Open, and macOS warns about them. To ship builds that open normally,
+use one of these. Both need a paid Apple Developer membership.
 
-1. In Xcode → Settings → Accounts, add your Apple ID and create a **Developer ID Application** certificate.
-   You can also create it at developer.apple.com and install it in your Keychain.
-2. Create an app-specific password at appleid.apple.com → Sign-In and Security.
-3. Build with:
+**Cloud-managed certificate (how Nerlo's own releases are made).** Apple keeps the Developer ID key, and Xcode signs with it.
+
+1. In Xcode → Settings → Accounts, add your Apple ID and create an **Apple Development** certificate.
+2. Create an app-specific password at account.apple.com → Sign-In and Security, then save it in your Keychain once:
 
    ```sh
-   export APPLE_ID="you@example.com"
-   export APPLE_APP_SPECIFIC_PASSWORD="abcd-efgh-ijkl-mnop"
-   export APPLE_TEAM_ID="YOURTEAMID"
-   npm run dist:mac
+   xcrun notarytool store-credentials nerlo --apple-id "you@example.com" --team-id YOURTEAMID
    ```
+3. Run `npm run release:mac` from `apps/desktop`. For your own team, put `TEAM_ID=YOURTEAMID` in front.
 
-   electron-builder finds the certificate in your Keychain, signs the app with the hardened runtime and the entitlements in
-   `build/entitlements.mac.plist` (microphone, network), and then notarizes it with Apple.
+It signs and notarizes both Mac builds and stops if Apple rejects one. electron-builder also prints
+`skipped macOS notarization`; ignore that, because the script does it instead.
+
+**Certificate in your Keychain.** Create a **Developer ID Application** certificate in Xcode or at developer.apple.com and
+install it, save the login as in step 2 above, then run `APPLE_KEYCHAIN_PROFILE=nerlo npm run dist:mac`. electron-builder
+signs with the hardened runtime and the entitlements in `build/entitlements.mac.plist`, and notarizes the app.
 
 ### Signing for Windows
 
